@@ -258,6 +258,7 @@ async function tryTtsMix(scenes, durEach, workDir){
 async function processStoryToVideo(story, workDir, opts){
   opts = opts || {};
   const onP = opts.onProgress || function(){};
+  workDir = path.resolve(workDir);
   fs.mkdirSync(workDir, {recursive: true});
   onP(10, 'ai');
   let scenes = null, usedAI = false;
