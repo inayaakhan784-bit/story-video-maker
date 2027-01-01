@@ -260,6 +260,8 @@ async function processStoryToVideo(story, workDir, opts){
   const onP = opts.onProgress || function(){};
   workDir = path.resolve(workDir);
   fs.mkdirSync(workDir, {recursive: true});
+  // drawn-by-code external-scene marker: scene.js yahan se engine serve karega
+  try { fs.writeFileSync(path.join(workDir, 'drawn-by-code.json'), '{}'); } catch (e) {}
   onP(10, 'ai');
   let scenes = null, usedAI = false;
   try {
