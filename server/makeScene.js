@@ -429,7 +429,7 @@ function drawSceneChars(g, sc, t) {
   }
 }
 function wrapWords(g, text, maxW) {
-  const words = String(text).split(/\s+/).filter(Boolean);
+  const words = String(text).split(/\\s+/).filter(Boolean);
   const lines = []; let cur = [];
   for (const w of words) {
     const test = cur.concat(w).join(' ');
