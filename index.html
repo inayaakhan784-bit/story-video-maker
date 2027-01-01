@@ -10,18 +10,11 @@
   .wrap { max-width:640px; margin:0 auto; padding:16px; }
   h1 { font-size:22px; margin:6px 0 2px; text-align:center; }
   .sub { text-align:center; color:#b9b9cc; font-size:13px; margin-bottom:12px; }
-  canvas { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; border-radius:14px; background:#222; box-shadow:0 8px 30px rgba(0,0,0,.5); touch-action:none; cursor:grab; }
-  .stickers { display:flex; flex-wrap:wrap; gap:8px; }
-  .stickers button { flex:0 0 15%; padding:8px 2px; font-size:22px; border-radius:10px; border:2px solid #3a3a52; background:#23233a; cursor:pointer; }
+  canvas { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; border-radius:14px; background:#222; box-shadow:0 8px 30px rgba(0,0,0,.5); }
   label { display:block; font-size:13px; color:#cfcfe0; margin:14px 0 6px; }
-  textarea, input[type=text] { width:100%; border-radius:12px; border:1px solid #3a3a52; background:#23233a; color:#fff; padding:10px; font-size:15px; }
-  textarea { min-height:150px; }
-  .toggles { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:14px; align-items:center; }
-  .toggles label { display:inline-flex; align-items:center; gap:6px; margin:0; color:#fff; }
-  select { background:#23233a; color:#fff; border:1px solid #3a3a52; border-radius:8px; padding:6px 8px; font-size:13px; }
-  input[type=file] { width:100%; color:#cfcfe0; font-size:13px; }
+  textarea { width:100%; min-height:170px; border-radius:12px; border:1px solid #3a3a52; background:#23233a; color:#fff; padding:10px; font-size:15px; }
   .row { display:flex; gap:10px; margin-top:16px; }
-  .big { flex:1; padding:14px; border-radius:12px; border:none; font-size:16px; font-weight:800; cursor:pointer; }
+  .big { flex:1; padding:16px; border-radius:12px; border:none; font-size:17px; font-weight:800; cursor:pointer; }
   #playBtn { background:#2e9e5b; color:#fff; }
   #recBtn { background:#e33d4f; color:#fff; }
   .big:disabled { opacity:.45; }
@@ -30,112 +23,18 @@
   #done video { width:100%; max-width:340px; border-radius:12px; }
   #dl { display:inline-block; margin-top:10px; background:#ffd23f; color:#171722; padding:12px 20px; border-radius:12px; font-weight:800; text-decoration:none; }
   .hint { font-size:12px; color:#9a9ab0; text-align:left; margin-top:8px; line-height:1.5; }
-  .smallbtn { margin-top:6px; margin-right:6px; background:#23233a; color:#fff; border:1px solid #3a3a52; border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; }
-  .info { font-size:13px; color:#ffd23f; margin-top:4px; min-height:16px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🎬 Story Video Maker</h1>
-  <div class="sub">Kahani paste karo → characters, jagah aur awaaz khud banegi → Video taiyaar!</div>
+  <div class="sub">Kahani daalo → Preview dekho → Video banao!</div>
 
   <canvas id="cv" width="540" height="960"></canvas>
 
-  <label>✋ Haath se hilao — canvas par kisi cheez ko ungli se pakad kar khisakao, slider se uska size badlo</label>
-  <div class="toggles">
-    <span>Size:</span><input type="range" id="selSize" min="50" max="200" value="100">
-    <span id="selInfo" style="color:#ffd23f">Kuch choose nahi hai — pehle canvas par character/text/emoji ko chhuo</span>
-  </div>
-  <div>
-    <button class="smallbtn" id="resetSceneBtn">Is scene ki jagah reset karo</button>
-    <button class="smallbtn" id="delStickerBtn">Pakdi hui cheez hatao</button>
-  </div>
-  <label>Emoji sticker lagao (tap karo, phir ungli se hilao)</label>
-  <div class="stickers" id="stickerBtns">
-    <button data-emoji="😎">😎</button><button data-emoji="🦸">🦸</button><button data-emoji="🧸">🧸</button>
-    <button data-emoji="🐶">🐶</button><button data-emoji="👸">👸</button><button data-emoji="🦁">🦁</button>
-    <button data-emoji="🎂">🎂</button><button data-emoji="🚀">🚀</button><button data-emoji="🏆">🏆</button>
-    <button data-emoji="🔥">🔥</button><button data-emoji="💖">💖</button><button data-emoji="👑">👑</button>
-  </div>
-
-  <label>Cheezein lagao — tap = scene me add, phir ungli se hilao</label>
-  <div class="stickers" id="propBtns">
-    <button data-prop="🛏️">🛏️</button><button data-prop="🛋️">🛋️</button><button data-prop="🪑">🪑</button>
-    <button data-prop="📺">📺</button><button data-prop="🚜">🚜</button><button data-prop="🚗">🚗</button>
-    <button data-prop="🛺">🛺</button><button data-prop="🏍️">🏍️</button><button data-prop="🚲">🚲</button>
-    <button data-prop="🛴">🛴</button><button data-prop="🌳">🌳</button><button data-prop="🏠">🏠</button>
-  </div>
-
-  <label>🎭 Character Sajao (bolne wala lead character)</label>
-  <div class="toggles">
-    <select id="custBody"><option value="avg">Body: Normal</option><option value="slim">Slim</option><option value="athletic">Athletic</option><option value="stocky">Stocky</option><option value="chibi">Chibi (chhota cute)</option></select>
-    <select id="custFace"><option value="round">Chehra: Gol</option><option value="oval">Oval</option><option value="square">Square</option><option value="heart">Heart</option></select>
-    <select id="custHair"><option value="auto">Baal: Auto</option><option value="short">Short</option><option value="spiky">Spiky</option><option value="bun">Bun</option><option value="ponytail">Ponytail</option><option value="curly">Curly</option><option value="bob">Bob</option><option value="long">Lambi</option><option value="cap">Cap</option></select>
-    <select id="custOutfit"><option value="auto">Kapde: Auto</option><option value="hoodie">Hoodie</option><option value="dress">Dress</option><option value="kurta">Kurta</option><option value="saree">Saree</option><option value="lehenga">Lehenga</option><option value="jacket">Jacket</option><option value="shirt">Shirt-Tie</option><option value="dhoti">Kurta-Dhoti</option></select>
-    <label>Kapdo ka rang <input type="color" id="custColor" value="#14a5af"></label>
-    <select id="custAccessory"><option value="none">Accessory: Koi nahi</option><option value="glasses">Chasma</option><option value="shades">Kala Chasma</option><option value="crown">Taaj/Crown</option><option value="cap">Topi</option></select>
-    <select id="custExpr"><option value="auto">Expression: Auto</option><option value="happy">Khush</option><option value="sad">Udaas</option><option value="angry">Gussa</option><option value="love">Pyar</option><option value="laugh">Hansna</option><option value="surprised">Hairan</option></select>
-  </div>
-
-  <label>🎬 Action, Camera aur Caption Style</label>
-  <div class="toggles">
-    <select id="actionSel"><option value="stand">Action: Khada</option><option value="walk">Chalna</option><option value="run">Bhaagna</option><option value="dance">Dance</option><option value="wave">Haath Hilana</option><option value="sit">Baithna</option></select>
-    <select id="shotSel"><option value="normal">Camera: Normal</option><option value="close">Close-up</option><option value="wide">Wide (Door se)</option><option value="left">Left Shot</option><option value="right">Right Shot</option></select>
-    <select id="captionSel"><option value="classic">Caption: Classic</option><option value="karaoke">Karaoke Pop</option><option value="breaking">Breaking News</option><option value="podcast">Podcast Cut</option><option value="shayari">Shayari/Swag</option><option value="sad">Sad Status</option><option value="romantic">Romantic</option><option value="comedy">Comedy Pop</option></select>
-    <label><input type="checkbox" id="otherOn" checked> Dusra character dikhao</label>
-    <button class="smallbtn" id="swapBtn" style="margin:0">🔄 Left-Right Badlo</button>
-  </div>
-
-  <label>🔨 Haath me tool (lead character ke haath me)</label>
-  <div class="stickers" id="toolBtns">
-    <button data-tool="">🚫</button><button data-tool="🔨">🔨</button><button data-tool="🪓">🪓</button>
-    <button data-tool="🔧">🔧</button><button data-tool="🖌️">🖌️</button><button data-tool="🎤">🎤</button>
-    <button data-tool="📷">📷</button><button data-tool="⚒️">⚒️</button><button data-tool="🧹">🧹</button>
-  </div>
-
-  <label>📷 Photo se character — apni photo lagao, lead character ka chehra banega</label>
-  <input type="file" id="photoFaceInput" accept="image/*">
-  <div class="info" id="photoInfo"></div>
-  <button class="smallbtn" id="clearPhoto" style="display:none">Photo-chehra hatao</button>
-
   <label>📖 Tumhari kahani (naam likho, dialogue quotes me daalo)</label>
   <textarea id="storyText">Ek gaon mein Aarav aur Meera rehte the. Aarav school jaane se darta tha. Meera ne kaha, "Daro mat, main hamesha tumhare saath hoon!" Dada ji muskuraye aur bole, "Mehnat karne walo ki haar kabhi nahi hoti." Phir dono khush hokar school gaye. Teacher ne kaha, "Bahut badhiya, Aarav!" Aarav has pada aur bola, "Ab mujhe dar nahi lagta!" Poora gaon khushi se jhoom utha.</textarea>
-  <div class="hint">Jaise: <b>Meera ne kaha, “Daro mat!”</b> — app samajh jayega Meera bol rahi hai. School, jungle, samandar, gaon, ghar, raat, baarish jaise shabd aayenge to jagah bhi khud badal jayegi. Video lagbhag 30 second ki banti hai, har character ki awaaz alag hoti hai.</div>
-
-  <div class="toggles">
-    <label><input type="checkbox" id="voiceOn" checked> 🎙 Awaaz sunao</label>
-    <select id="voiceLang"><option value="hi-IN">Hindi awaaz</option><option value="en-US">English awaaz</option></select>
-    <label><input type="checkbox" id="musicOn" checked> 🎵 Music</label>
-  </div>
-
-  <label>Apna music lagao (MP3 gana, optional)</label>
-  <input type="file" id="musicInput" accept="audio/*">
-  <div class="info" id="musicInfo"></div>
-  <button class="smallbtn" id="clearMusic" style="display:none">Apna music hatao</button>
-
-  <label>Tumhara naam / logo har video par (optional)</label>
-  <input type="text" id="wmText" placeholder="Naam ya @handle likho (khaali = nahi aayega)">
-  <div style="height:6px"></div>
-  <input type="file" id="logoInput" accept="image/*">
-  <div class="info" id="logoInfo"></div>
-
-  <label>Video size aur quality</label>
-  <div class="toggles">
-    <select id="sizeSel">
-      <option value="540x960">📱 Reel 9:16</option>
-      <option value="960x540">▶ YouTube 16:9</option>
-      <option value="720x720">⬛ Square 1:1</option>
-    </select>
-    <select id="qualitySel">
-      <option value="1">Normal Quality</option>
-      <option value="2">HD Quality (badi file)</option>
-    </select>
-  </div>
-
-  <div>
-    <button class="smallbtn" id="saveBtn">💾 Kahani Save Karo</button>
-    <button class="smallbtn" id="shareBtn">📤 Share Karo</button>
-  </div>
+  <div class="hint">Jaise: <b>Meera ne kaha, “Daro mat!”</b> — characters, jagah, awaaz aur emotion khud banegi. Video lagbhag 30 second ki hogi.</div>
 
   <div class="row">
     <button class="big" id="playBtn">▶ Preview Chalao</button>
@@ -147,19 +46,17 @@
     <video id="result" controls playsinline></video><br>
     <a id="dl" download="story-video.webm">⬇ Video Download Karo</a>
   </div>
-  <div class="hint">Record ke time page band mat karna. Voice online milegi to recorded video me bhi aayegi; na mile to preview me phone ki awaaz chalegi aur video me music hoga.</div>
+  <div class="hint">Record ke time page band mat karna.</div>
 </div>
 
 <script>
-var W = 540, H = 960; /* virtual drawing size — output size is scaled on the real canvas */
+var W = 540, H = 960;
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var playing = false, recording = false, startTs = 0, rafId = 0;
-var chunks = [], recorder = null, mimeType = '', logoImg = null;
+var chunks = [], recorder = null, mimeType = '';
 var AC = null, recDest = null, audioSources = [], speechTimers = [], voiceBuffers = [], voiceOnline = true;
-var uploadedMusicFile = null, uploadedMusicBuffer = null, lastBlob = null, lastExt = 'webm', previewTimer = null;
+var lastBlob = null, lastExt = 'webm', previewTimer = null;
 var scenesCache = {key: null, val: null}, storyBgCache = {}, speechVoices = [];
-var sceneOffsets = {}, sel = null, dragState = null, currentT = 0, currentIdx = 0, geom = {};
-var swapLR = false, heldTool = '', photoFaceImg = null;
 if (window.speechSynthesis){ speechVoices = window.speechSynthesis.getVoices() || [];
   window.speechSynthesis.onvoiceschanged = function(){ speechVoices = window.speechSynthesis.getVoices() || []; }; }
 
@@ -169,20 +66,12 @@ function clamp01(v){ return Math.max(0, Math.min(1, v)); }
 function $(id){ return document.getElementById(id); }
 function cleanForVoice(s){ return s.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '').trim() || s; }
 
-function resizeCanvas(){
-  var parts = $('sizeSel').value.split('x');
-  var f = parseInt($('qualitySel').value, 10) || 1;
-  cv.width = parseInt(parts[0], 10) * f;
-  cv.height = parseInt(parts[1], 10) * f;
-  draw(0.01);
-}
-
 /* ---------- story parsing ---------- */
 var MALE_NAMES = ['aarav','rahul','rohan','arjun','krishna','kabir','vihaan','aditya','ayaan','vivaan','aryan','ishaan','dev','aman','raj','suraj','vikram','karan','manoj','sandeep','amit','anil','vijay','ajay','sanjay','deepak','rakesh','mohan','sohan','gopal','hari','ram','shyam','bheem','chotu','golu','appu','pappu','tinku','munna','bachu'];
 var FEMALE_NAMES = ['meera','priya','ananya','diya','ishita','kavya','myra','aadhya','sara','riya','tanvi','neha','pooja','simran','anika','shreya','isha','muskan','khushi','payal','kajal','preeti','sunita','kavita','rekha','deepa','nisha','ritu','geeta','seeta','radha','lakshmi','durga','parvati','kamla','shanti','munni','gudiya','chinnu','rani'];
 var ELDER_NAMES = ['dada','dadi','nana','nani','babaji','dadaji','dadima','nanaji','buzurg','tau','tauji','chacha','chachi','mausi','bua','mama','mami'];
 var ANIMAL_WORDS = {sher:'🦁', sinh:'🦁', bagh:'🐯', khargosh:'🐰', billi:'🐱', kutta:'🐶', kutiya:'🐶', haathi:'🐘', bandar:'🐵', kaua:'🐦', kauwa:'🐦', mor:'🦚', gadha:'🐴', ghoda:'🐴', bakri:'🐐', murga:'🐓', machhli:'🐟', saanp:'🐍', chuha:'🐁', tota:'🦜', ullu:'🦉'};
-var NAME_STOP = ['the','teacher','school','india','happy','new','year','gaon','poora','phir','ek','aur','wo','woh','dono','has','pada','sab','unka','unki','uski','uska','apna','apni','bhi','tha','thi','hain','hai','kabhi'];
+var NAME_STOP = ['the','school','india','happy','new','year','gaon','poora','phir','ek','aur','wo','woh','dono','has','pada','sab','unka','unki','uski','uska','apna','apni','bhi','tha','thi','hain','hai','kabhi'];
 
 function tokenList(text){ return (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) || []); }
 function buildRoster(text){
@@ -297,11 +186,11 @@ function getScenes(){
 }
 function sceneDur(){
   var n = Math.max(1, getScenes().length);
-  return Math.max(2.0, Math.min(5, 30 / n)); /* kahani lagbhag 30 second ki */
+  return Math.max(2.0, Math.min(5, 30 / n));
 }
 function totalDur(){ return getScenes().length * sceneDur(); }
 
-/* ---------- story backgrounds ---------- */
+/* ---------- backgrounds ---------- */
 function bgStory(key){
   if (storyBgCache[key]) return storyBgCache[key];
   var c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -330,7 +219,7 @@ function bgStory(key){
     for (var hx=0;hx<=W;hx+=40) d.lineTo(hx, 730 - 40*Math.abs(Math.sin(hx/120)));
     d.lineTo(W,H); d.fill();
   } else if (key === 'rain'){
-    cloud(140, 110, 90, '#5b6b84'); cloud(400, 80, 110, '#4c5b84'.replace('84','74')); cloud(270, 150, 80, '#66788f');
+    cloud(140, 110, 90, '#5b6b84'); cloud(400, 80, 110, '#4c5b74'); cloud(270, 150, 80, '#66788f');
     d.fillStyle = '#7e93a8'; d.fillRect(0, 700, W, H-700);
   } else if (key === 'school'){
     d.fillStyle = '#2f6b4f'; d.fillRect(54, 96, 330, 215);
@@ -396,20 +285,19 @@ function bgStory(key){
       d.fillStyle = '#22222e'; d.beginPath(); d.arc(mx + (mx<270?-44:44), 602, 26, 0, 7); d.fill();
       d.strokeStyle = '#8a8aa0'; d.lineWidth = 3; d.stroke();
     });
-    d.fillStyle = 'rgba(255,255,255,0.75)'; d.beginPath(); d.arc(270, 300, 7, 0, 7); d.fill();
   } else if (key === 'bedroom'){
     d.fillStyle = '#7ec8f7'; d.fillRect(60, 110, 180, 200);
     d.strokeStyle = '#8a7aa8'; d.lineWidth = 8; d.strokeRect(60,110,180,200);
     d.fillStyle = '#8a5a33'; d.fillRect(40, 660, 460, 90);
     d.fillStyle = '#ffffff'; d.fillRect(52, 628, 436, 44);
-    d.fillStyle = '#ffb3c8'; d.beginPath(); d.roundRect(64, 600, 110, 40, 12); d.fill();
+    d.fillStyle = '#ffd9ec'; d.beginPath(); d.roundRect(64, 600, 110, 40, 12); d.fill();
     d.beginPath(); d.roundRect(366, 600, 110, 40, 12); d.fill();
     d.fillStyle = '#ef7aa0'; d.fillRect(52, 672, 436, 62);
     d.strokeStyle = '#8a5a33'; d.lineWidth = 6; d.strokeRect(40,660,460,90);
     d.fillStyle = '#ffd23f'; d.beginPath(); d.arc(452, 600, 24, 0, 7); d.fill();
     d.fillRect(446, 624, 12, 40);
   } else if (key === 'beach' || key === 'goldenbeach'){
-    d.fillStyle = '#ffd23f'; d.beginPath(); d.arc(452, 120, 52, 0, 7); d.fill();
+    d.fillStyle = key === 'goldenbeach' ? '#ff9f43' : '#ffd23f'; d.beginPath(); d.arc(452, 120, 52, 0, 7); d.fill();
     d.fillStyle = '#2a9fd8'; d.fillRect(0, 400, W, 170);
     d.strokeStyle = 'rgba(255,255,255,0.85)'; d.lineWidth = 4;
     for (var wy2=430; wy2<560; wy2+=34){
@@ -456,264 +344,60 @@ function heartPath(d, x, y, s){
   d.bezierCurveTo(x-s*1.2, y+s*0.1, x-s*0.7, y-s*0.9, x, y-s*0.25);
   d.bezierCurveTo(x+s*0.7, y-s*0.9, x+s*1.2, y+s*0.1, x, y+s*0.9); d.closePath();
 }
-function drawCharacter(d, x, groundY, hgt, girl, t, phase, speaking, cust, action){
-  cust = cust || {}; action = action || 'stand';
-  var bodyType = cust.body || 'avg';
-  var bw = {slim:0.82, avg:1, athletic:1.12, stocky:1.26, chibi:1}[bodyType] || 1;
-  var isChibi = bodyType === 'chibi';
-  var outfit = (cust.outfit && cust.outfit !== 'auto') ? cust.outfit : (girl ? 'dress' : 'hoodie');
-  var ocol = (cust.outfit && cust.outfit !== 'auto' && cust.color) ? cust.color : (girl ? '#f08030' : '#14a5af');
-  var hairStyle = (cust.hair && cust.hair !== 'auto') ? cust.hair : (girl ? 'long' : 'short');
-  var expr = cust.expr || 'happy';
-  var jumpAmp = action === 'dance' ? 26 : action === 'run' ? 16 : 12;
-  var jumpFreq = action === 'dance' ? 8 : 5.5;
-  var jump = -Math.abs(Math.sin(t*jumpFreq + phase)) * jumpAmp;
+function drawCharacter(d, x, groundY, hgt, girl, t, phase, speaking){
+  var jump = -Math.abs(Math.sin(t*5.5 + phase)) * 12;
   var gy = groundY + jump;
-  var r = hgt * (isChibi ? 0.27 : 0.19);
+  var r = hgt * 0.19;
   var hy = gy - hgt + r;
-  var bwR = r * bw;
   d.lineCap = 'round';
-  /* chair (baithne ke liye) */
-  if (action === 'sit'){
-    d.fillStyle = '#8a5a33';
-    d.beginPath(); d.roundRect(x-bwR*1.25, gy-hgt*0.74, bwR*2.5, hgt*0.4, 10); d.fill();
-    d.fillRect(x-bwR*1.4, gy-hgt*0.34, bwR*2.8, 13);
-    d.strokeStyle = '#6d4525'; d.lineWidth = 7;
-    d.beginPath(); d.moveTo(x-bwR*1.25, gy-hgt*0.34); d.lineTo(x-bwR*1.25, gy-4);
-    d.moveTo(x+bwR*1.25, gy-hgt*0.34); d.lineTo(x+bwR*1.25, gy-4); d.stroke();
-  }
-  /* legs */
-  var legCol = (outfit === 'dhoti' || outfit === 'kurta' || outfit === 'saree' || outfit === 'lehenga') ? '#f2c9a4'
-             : (girl ? '#f2c9a4' : '#37406e');
-  d.strokeStyle = legCol; d.lineWidth = r*0.34;
-  var feet = [];
-  if (action === 'sit'){
-    [-1,1].forEach(function(s){
-      var kx = x + s*bwR*0.95, ky = gy-hgt*0.30;
-      d.beginPath(); d.moveTo(x+s*r*0.45, gy-hgt*0.32); d.lineTo(kx, ky); d.lineTo(kx, gy-10); d.stroke();
-      feet.push([kx, gy-6]);
-    });
-  } else if (action === 'walk' || action === 'run'){
-    var swp = Math.sin(t*(action === 'run' ? 11 : 7) + phase) * (action === 'run' ? 26 : 16);
-    var fL = [x-r*0.45+swp, gy-6-Math.max(0,swp)*0.35], fR = [x+r*0.45-swp, gy-6-Math.max(0,-swp)*0.35];
-    d.beginPath(); d.moveTo(x-r*0.45, gy-hgt*0.32); d.lineTo(fL[0], fL[1]); d.stroke();
-    d.beginPath(); d.moveTo(x+r*0.45, gy-hgt*0.32); d.lineTo(fR[0], fR[1]); d.stroke();
-    feet = [fL, fR];
+  d.strokeStyle = girl ? '#f2c9a4' : '#37406e'; d.lineWidth = r*0.34;
+  d.beginPath(); d.moveTo(x-r*0.45, gy-hgt*0.32); d.lineTo(x-r*0.45, gy-10); d.stroke();
+  d.beginPath(); d.moveTo(x+r*0.45, gy-hgt*0.32); d.lineTo(x+r*0.45, gy-10); d.stroke();
+  d.fillStyle = '#ffffff';
+  d.beginPath(); d.ellipse(x-r*0.45, gy-6, r*0.42, 9, 0, 0, 7); d.fill();
+  d.beginPath(); d.ellipse(x+r*0.45, gy-6, r*0.42, 9, 0, 0, 7); d.fill();
+  if (girl){
+    d.fillStyle = '#f08030'; d.beginPath();
+    d.moveTo(x-r*0.8, gy-hgt*0.66); d.lineTo(x+r*0.8, gy-hgt*0.66);
+    d.lineTo(x+r*1.4, gy-hgt*0.28); d.lineTo(x-r*1.4, gy-hgt*0.28); d.closePath(); d.fill();
+    d.fillStyle = '#ffd23f'; d.fillRect(x-r*0.85, gy-hgt*0.52, r*1.7, 9);
   } else {
-    d.beginPath(); d.moveTo(x-r*0.45, gy-hgt*0.32); d.lineTo(x-r*0.45, gy-10); d.stroke();
-    d.beginPath(); d.moveTo(x+r*0.45, gy-hgt*0.32); d.lineTo(x+r*0.45, gy-10); d.stroke();
-    feet = [[x-r*0.45, gy-6], [x+r*0.45, gy-6]];
-  }
-  d.fillStyle = cust.shoeColor || (outfit === 'saree' || outfit === 'lehenga' ? '#c9932b' : '#ffffff');
-  feet.forEach(function(f){ d.beginPath(); d.ellipse(f[0], f[1], r*0.42, 9, 0, 0, 7); d.fill(); });
-  /* outfit */
-  var topY = gy - hgt*0.70;
-  if (outfit === 'dress'){
-    d.fillStyle = ocol; d.beginPath();
-    d.moveTo(x-bwR*0.8, gy-hgt*0.66); d.lineTo(x+bwR*0.8, gy-hgt*0.66);
-    d.lineTo(x+bwR*1.4, gy-hgt*0.28); d.lineTo(x-bwR*1.4, gy-hgt*0.28); d.closePath(); d.fill();
-    d.fillStyle = '#ffd23f'; d.fillRect(x-bwR*0.85, gy-hgt*0.52, bwR*1.7, 9);
-  } else if (outfit === 'kurta' || outfit === 'dhoti'){
-    d.fillStyle = ocol; d.beginPath();
-    d.moveTo(x-bwR*0.95, topY); d.lineTo(x+bwR*0.95, topY);
-    d.lineTo(x+bwR*1.1, gy-hgt*0.20); d.lineTo(x-bwR*1.1, gy-hgt*0.20); d.closePath(); d.fill();
-    d.strokeStyle = '#ffd23f'; d.lineWidth = 4;
-    d.beginPath(); d.moveTo(x-bwR*1.1, gy-hgt*0.22); d.lineTo(x+bwR*1.1, gy-hgt*0.22); d.stroke();
-    d.fillStyle = '#ffffff';
-    for (var bi=0;bi<3;bi++){ d.beginPath(); d.arc(x, topY+14+bi*16, 3.5, 0, 7); d.fill(); }
-    if (outfit === 'dhoti'){
-      d.fillStyle = '#faf6ee'; d.beginPath();
-      d.moveTo(x-bwR*1.05, gy-hgt*0.34); d.lineTo(x+bwR*1.05, gy-hgt*0.34);
-      d.lineTo(x+bwR*0.85, gy-hgt*0.13); d.lineTo(x-bwR*0.85, gy-hgt*0.13); d.closePath(); d.fill();
-      d.strokeStyle = 'rgba(120,100,70,0.7)'; d.lineWidth = 2;
-      d.beginPath(); d.moveTo(x, gy-hgt*0.34); d.lineTo(x, gy-hgt*0.14); d.stroke();
-    }
-  } else if (outfit === 'saree' || outfit === 'lehenga'){
-    d.fillStyle = ocol; d.beginPath();
-    d.moveTo(x-bwR*1.25, gy-hgt*0.20); d.lineTo(x+bwR*1.25, gy-hgt*0.20);
-    d.lineTo(x+bwR*0.75, gy-hgt*0.52); d.lineTo(x-bwR*0.75, gy-hgt*0.52); d.closePath(); d.fill();
-    d.fillRect(x-bwR*0.8, topY, bwR*1.6, hgt*0.20);
-    d.fillStyle = 'rgba(255,255,255,0.4)'; d.beginPath();
-    d.moveTo(x-bwR*0.7, topY+4); d.lineTo(x+bwR*0.15, topY+4); d.lineTo(x+bwR*0.85, gy-hgt*0.40); d.lineTo(x+bwR*0.2, gy-hgt*0.40); d.closePath(); d.fill();
-    d.strokeStyle = '#ffd23f'; d.lineWidth = 4;
-    d.beginPath(); d.moveTo(x-bwR*1.25, gy-hgt*0.23); d.lineTo(x+bwR*1.25, gy-hgt*0.23); d.stroke();
-  } else if (outfit === 'jacket'){
-    d.fillStyle = '#f6f2ea'; d.beginPath(); d.roundRect(x-bwR*1.05, topY, bwR*2.1, hgt*0.42, 12); d.fill();
-    d.fillStyle = ocol;
-    d.beginPath(); d.moveTo(x-bwR*1.05, topY); d.lineTo(x-bwR*0.25, topY); d.lineTo(x-bwR*0.45, gy-hgt*0.28); d.lineTo(x-bwR*1.05, gy-hgt*0.28); d.closePath(); d.fill();
-    d.beginPath(); d.moveTo(x+bwR*1.05, topY); d.lineTo(x+bwR*0.25, topY); d.lineTo(x+bwR*0.45, gy-hgt*0.28); d.lineTo(x+bwR*1.05, gy-hgt*0.28); d.closePath(); d.fill();
-    d.strokeStyle = '#2b2b33'; d.lineWidth = 3;
-    d.beginPath(); d.moveTo(x, topY+8); d.lineTo(x, gy-hgt*0.28); d.stroke();
-  } else if (outfit === 'shirt'){
-    d.fillStyle = '#fdfcf8'; d.beginPath(); d.roundRect(x-bwR*1.05, topY, bwR*2.1, hgt*0.42, 12); d.fill();
-    d.fillStyle = '#ffffff';
-    d.beginPath(); d.moveTo(x-bwR*0.35, topY); d.lineTo(x, topY+18); d.lineTo(x-bwR*0.05, topY); d.closePath(); d.fill();
-    d.beginPath(); d.moveTo(x+bwR*0.35, topY); d.lineTo(x, topY+18); d.lineTo(x+bwR*0.05, topY); d.closePath(); d.fill();
-    d.fillStyle = ocol; d.fillRect(x-7, topY+10, 14, 11);
-    d.beginPath(); d.moveTo(x-8, topY+20); d.lineTo(x+8, topY+20); d.lineTo(x, topY+52); d.closePath(); d.fill();
-  } else { /* hoodie */
-    d.fillStyle = ocol;
-    d.beginPath(); d.roundRect(x-bwR*1.05, topY, bwR*2.1, hgt*0.42, 14); d.fill();
+    d.fillStyle = '#14a5af';
+    d.beginPath(); d.roundRect(x-r*1.05, gy-hgt*0.7, r*2.1, hgt*0.42, 14); d.fill();
     d.strokeStyle = 'rgba(255,255,255,0.85)'; d.lineWidth = 3;
-    d.beginPath(); d.moveTo(x-6, topY+8); d.lineTo(x-9, topY+26); d.moveTo(x+6, topY+8); d.lineTo(x+9, topY+26); d.stroke();
-    d.strokeStyle = 'rgba(0,0,0,0.25)';
-    d.beginPath(); d.moveTo(x-bwR*0.4, gy-hgt*0.36); d.lineTo(x+bwR*0.4, gy-hgt*0.36); d.stroke();
+    d.beginPath(); d.moveTo(x-6, gy-hgt*0.7+8); d.lineTo(x-9, gy-hgt*0.7+26); d.moveTo(x+6, gy-hgt*0.7+8); d.lineTo(x+9, gy-hgt*0.7+26); d.stroke();
   }
-  /* arms */
   var shY = gy - hgt*0.62;
+  d.strokeStyle = '#f2c9a4'; d.lineWidth = r*0.3;
   var wag = Math.sin(t*7 + phase) * 14;
-  var sleeveCol = ['dress'].indexOf(outfit) >= 0 ? '#f2c9a4' : ocol;
-  [-1,1].forEach(function(side){
-    var hx, hyy;
-    if (action === 'wave' && side > 0){ hx = x + side*bwR*1.55; hyy = shY - hgt*0.30 + wag*0.7; }
-    else if (action === 'dance'){ hx = x + side*bwR*1.6; hyy = shY - hgt*0.26 + wag*1.4*(side>0?1:-1); }
-    else if (action === 'run'){ hx = x + side*bwR*1.3; hyy = shY + 16 + 10*Math.sin(t*11 + phase + side); }
-    else if (action === 'sit'){ hx = x + side*bwR*0.85; hyy = gy - hgt*0.30; }
-    else { hx = x + side*bwR*1.55; hyy = shY + 26 + wag*(side>0?-0.6:1); }
-    var ex = (x + side*bwR*0.9 + hx)/2, ey = (shY + hyy)/2 + 8;
-    d.strokeStyle = sleeveCol; d.lineWidth = r*0.34;
-    d.beginPath(); d.moveTo(x+side*bwR*0.85, shY); d.lineTo(ex, ey); d.stroke();
-    d.strokeStyle = '#f2c9a4'; d.lineWidth = r*0.27;
-    d.beginPath(); d.moveTo(ex, ey); d.lineTo(hx, hyy); d.stroke();
-    d.fillStyle = '#ffdfbd';
-    d.beginPath(); d.arc(hx, hyy, r*0.3, 0, 7); d.fill();
-  });
-  /* hair behind (lambi / ponytail / bob) */
-  var hairCol = girl ? '#4a2f1c' : '#2b211c';
-  d.fillStyle = hairCol;
-  if (hairStyle === 'long'){
-    d.beginPath(); d.roundRect(x-r*1.18, hy-r*0.78, r*2.36, r*2.5, r*0.7); d.fill();
-  } else if (hairStyle === 'ponytail'){
-    d.beginPath(); d.ellipse(x+r*1.08, hy+r*0.42, r*0.3, r*0.85, 0.25, 0, 7); d.fill();
-  } else if (hairStyle === 'bob'){
-    d.beginPath(); d.roundRect(x-r*1.12, hy-r*0.82, r*2.24, r*1.95, r*0.6); d.fill();
-  }
-  /* face shape */
-  var faceShape = cust.face || 'round';
-  d.fillStyle = '#ffdfbd'; d.strokeStyle = 'rgba(40,32,25,0.9)'; d.lineWidth = 3;
-  d.beginPath();
-  if (faceShape === 'oval') d.ellipse(x, hy, r*0.84, r*1.08, 0, 0, 7);
-  else if (faceShape === 'square') d.roundRect(x-r*0.92, hy-r*0.95, r*1.84, r*1.9, r*0.28);
-  else if (faceShape === 'heart') heartPath(d, x, hy+r*0.18, r*0.98);
-  else d.arc(x, hy, r, 0, 7);
-  d.fill(); d.stroke();
-  /* hair top */
-  d.fillStyle = hairCol;
-  if (hairStyle === 'spiky'){
-    d.beginPath();
-    var spikes = [[-0.95,-0.2],[-0.7,-1.05],[-0.35,-0.55],[0,-1.15],[0.35,-0.55],[0.7,-1.05],[0.95,-0.2],[0.8,0.15],[-0.8,0.15]];
-    spikes.forEach(function(p,i){ var px = x+p[0]*r, py = hy+p[1]*r; if (i===0) d.moveTo(px,py); else d.lineTo(px,py); });
-    d.closePath(); d.fill();
-  } else if (hairStyle === 'bun'){
-    d.beginPath(); d.arc(x, hy-r*0.18, r*0.98, Math.PI, 0); d.fill();
-    d.beginPath(); d.arc(x+r*0.45, hy-r*1.08, r*0.36, 0, 7); d.fill();
-  } else if (hairStyle === 'curly'){
-    [[-0.62,-0.72],[-0.25,-0.95],[0.18,-1.0],[0.58,-0.78],[0,-0.72]].forEach(function(p){
-      d.beginPath(); d.arc(x+p[0]*r, hy+p[1]*r, r*0.4, 0, 7); d.fill();
-    });
-  } else if (hairStyle === 'cap'){
-    d.fillStyle = cust.color && cust.outfit !== 'auto' ? cust.color : '#d92323';
-    d.beginPath(); d.arc(x, hy-r*0.22, r*0.98, Math.PI, 0); d.fill();
-    d.beginPath(); d.ellipse(x+r*0.3, hy-r*0.3, r*0.95, r*0.22, 0, 0, 7); d.fill();
-    d.fillStyle = hairCol;
-  } else {
-    d.beginPath(); d.arc(x, hy-r*0.18, r*0.98, Math.PI, 0); d.fill();
-  }
-  /* eyes by expression */
-  var eLx = x-r*0.35, eRx = x+r*0.35, ey = hy+2;
-  d.strokeStyle = '#241d1a'; d.lineWidth = 3;
-  if (expr === 'love'){
-    heartPath(d, eLx, ey, r*0.22); d.fillStyle = '#e04570'; d.fill();
-    heartPath(d, eRx, ey, r*0.22); d.fill();
-  } else if (expr === 'laugh'){
-    d.beginPath(); d.arc(eLx, ey+2, r*0.2, Math.PI, 0); d.stroke();
-    d.beginPath(); d.arc(eRx, ey+2, r*0.2, Math.PI, 0); d.stroke();
-  } else if (expr === 'surprised'){
-    [[eLx],[eRx]].forEach(function(e){
-      d.fillStyle = '#ffffff'; d.beginPath(); d.ellipse(e[0], ey, r*0.2, r*0.28, 0, 0, 7); d.fill(); d.stroke();
-      d.fillStyle = '#241d1a'; d.beginPath(); d.arc(e[0], ey-2, r*0.1, 0, 7); d.fill();
-    });
-  } else {
-    d.fillStyle = '#241d1a';
-    d.beginPath(); d.arc(eLx, ey, r*0.11, 0, 7); d.fill();
-    d.beginPath(); d.arc(eRx, ey, r*0.11, 0, 7); d.fill();
-  }
-  if (expr === 'angry'){
-    d.lineWidth = 4;
-    d.beginPath(); d.moveTo(x-r*0.55, ey-r*0.42); d.lineTo(x-r*0.16, ey-r*0.24); d.stroke();
-    d.beginPath(); d.moveTo(x+r*0.55, ey-r*0.42); d.lineTo(x+r*0.16, ey-r*0.24); d.stroke();
-  } else if (expr === 'sad'){
-    d.lineWidth = 4;
-    d.beginPath(); d.moveTo(x-r*0.55, ey-r*0.26); d.lineTo(x-r*0.16, ey-r*0.46); d.stroke();
-    d.beginPath(); d.moveTo(x+r*0.55, ey-r*0.26); d.lineTo(x+r*0.16, ey-r*0.46); d.stroke();
-  } else if (expr === 'surprised'){
-    d.lineWidth = 3;
-    d.beginPath(); d.arc(eLx, ey-r*0.34, r*0.18, Math.PI*1.15, Math.PI*1.85); d.stroke();
-    d.beginPath(); d.arc(eRx, ey-r*0.34, r*0.18, Math.PI*1.15, Math.PI*1.85); d.stroke();
-  }
-  /* accessory */
-  var acc = cust.accessory || 'none';
-  if (acc === 'glasses'){
-    d.strokeStyle = '#1c1c22'; d.lineWidth = 3;
-    d.beginPath(); d.arc(eLx, ey, r*0.34, 0, 7); d.stroke();
-    d.beginPath(); d.arc(eRx, ey, r*0.34, 0, 7); d.stroke();
-    d.beginPath(); d.moveTo(eLx+r*0.34, ey); d.lineTo(eRx-r*0.34, ey); d.stroke();
-  } else if (acc === 'shades'){
-    d.fillStyle = '#14141c';
-    d.beginPath(); d.roundRect(eLx-r*0.3, ey-r*0.2, r*0.6, r*0.36, 6); d.fill();
-    d.beginPath(); d.roundRect(eRx-r*0.3, ey-r*0.2, r*0.6, r*0.36, 6); d.fill();
-    d.fillRect(eLx+r*0.3, ey-r*0.12, r*0.4, 5);
-  } else if (acc === 'crown'){
-    d.fillStyle = '#f2c230'; d.strokeStyle = '#a87c14'; d.lineWidth = 2;
-    d.beginPath();
-    d.moveTo(x-r*0.55, hy-r*0.95); d.lineTo(x-r*0.55, hy-r*1.32); d.lineTo(x-r*0.28, hy-r*1.08);
-    d.lineTo(x, hy-r*1.42); d.lineTo(x+r*0.28, hy-r*1.08); d.lineTo(x+r*0.55, hy-r*1.32); d.lineTo(x+r*0.55, hy-r*0.95);
-    d.closePath(); d.fill(); d.stroke();
-  } else if (acc === 'cap'){
-    d.fillStyle = cust.color && cust.outfit !== 'auto' ? cust.color : '#d92323';
-    d.beginPath(); d.arc(x, hy-r*0.22, r*0.98, Math.PI, 0); d.fill();
-    d.beginPath(); d.ellipse(x+r*0.3, hy-r*0.3, r*0.95, r*0.22, 0, 0, 7); d.fill();
-  }
-  /* mouth */
-  if (speaking && expr !== 'laugh' && expr !== 'surprised'){
+  d.beginPath(); d.moveTo(x-r*0.9, shY); d.lineTo(x-r*1.6, shY+22 + wag); d.stroke();
+  d.beginPath(); d.moveTo(x+r*0.9, shY); d.lineTo(x+r*1.7, shY-16 + wag); d.stroke();
+  d.fillStyle = '#ffdfbd';
+  d.beginPath(); d.arc(x-r*1.6, shY+22+wag, r*0.3, 0, 7); d.fill();
+  d.beginPath(); d.arc(x+r*1.7, shY-16+wag, r*0.3, 0, 7); d.fill();
+  if (girl){ d.fillStyle = '#3a2418'; d.beginPath(); d.roundRect(x-r*1.15, hy-r*0.7, r*2.3, r*2.1, r*0.8); d.fill(); }
+  d.fillStyle = '#ffdfbd'; d.beginPath(); d.arc(x, hy, r, 0, 7); d.fill();
+  d.strokeStyle = 'rgba(40,32,25,0.9)'; d.lineWidth = 3; d.stroke();
+  d.fillStyle = girl ? '#3a2418' : '#241d1a';
+  d.beginPath(); d.arc(x, hy-r*0.18, r*0.98, Math.PI, 0); d.fill();
+  d.fillStyle = '#241d1a';
+  d.beginPath(); d.arc(x-r*0.35, hy+2, 4.5, 0, 7); d.fill();
+  d.beginPath(); d.arc(x+r*0.35, hy+2, 4.5, 0, 7); d.fill();
+  if (speaking){
     var mo = 5 + 5*Math.abs(Math.sin(t*11 + phase));
     d.fillStyle = '#7a332a';
-    d.beginPath(); d.ellipse(x, hy+r*0.42, r*0.24, mo, 0, 0, 7); d.fill();
+    d.beginPath(); d.ellipse(x, hy+r*0.4, r*0.24, mo, 0, 0, 7); d.fill();
     d.fillStyle = '#e88a96';
-    d.beginPath(); d.ellipse(x, hy+r*0.42+mo*0.4, r*0.14, mo*0.4, 0, 0, 7); d.fill();
-  } else if (expr === 'laugh' || expr === 'love'){
-    d.fillStyle = '#7a332a';
-    d.beginPath(); d.arc(x, hy+r*0.28, r*0.34, 0, Math.PI); d.closePath(); d.fill();
-    d.fillStyle = '#e88a96';
-    d.beginPath(); d.ellipse(x, hy+r*0.52, r*0.16, r*0.12, 0, 0, 7); d.fill();
-  } else if (expr === 'surprised'){
-    d.fillStyle = '#7a332a';
-    d.beginPath(); d.ellipse(x, hy+r*0.42, r*0.17, r*0.22, 0, 0, 7); d.fill();
-  } else if (expr === 'angry' || expr === 'sad'){
-    d.strokeStyle = '#a04030'; d.lineWidth = 3;
-    d.beginPath(); d.arc(x, hy+r*0.52, r*0.26, Math.PI*1.15, Math.PI*1.85); d.stroke();
+    d.beginPath(); d.ellipse(x, hy+r*0.4+mo*0.4, r*0.14, mo*0.4, 0, 0, 7); d.fill();
   } else {
     d.strokeStyle = '#a04030'; d.lineWidth = 3;
     d.beginPath(); d.arc(x, hy+r*0.22, r*0.34, 0.25, Math.PI-0.25); d.stroke();
   }
-  if (expr !== 'angry'){
-    d.fillStyle = 'rgba(248,140,120,0.8)';
-    d.beginPath(); d.ellipse(x-r*0.62, hy+r*0.3, 8, 5, 0, 0, 7); d.fill();
-    d.beginPath(); d.ellipse(x+r*0.62, hy+r*0.3, 8, 5, 0, 0, 7); d.fill();
-  }
+  d.fillStyle = 'rgba(248,140,120,0.8)';
+  d.beginPath(); d.ellipse(x-r*0.62, hy+r*0.3, 8, 5, 0, 0, 7); d.fill();
+  d.beginPath(); d.ellipse(x+r*0.62, hy+r*0.3, 8, 5, 0, 0, 7); d.fill();
 }
-function getCust(scene, isMain){
-  if (!isMain) return null;
-  var expr = $('custExpr').value;
-  if (expr === 'auto'){
-    var mp = {'😊':'happy','😢':'sad','😠':'angry','😲':'surprised','❤️':'love'};
-    expr = (scene && mp[scene.emotion]) || 'happy';
-  }
-  return {body:$('custBody').value, face:$('custFace').value, hair:$('custHair').value,
-          outfit:$('custOutfit').value, color:$('custColor').value,
-          accessory:$('custAccessory').value, expr:expr};
-}
-function drawStoryChar(d, x, ground, hgt, ch, t, speaking, cust, action){
+function drawStoryChar(d, x, ground, hgt, ch, t, speaking){
   if (ch.kind === 'animal'){
     var bounce = speaking ? -Math.abs(Math.sin(t*7)) * 14 : -Math.abs(Math.sin(t*5)) * 5;
     d.fillStyle = '#f2a65a';
@@ -737,6 +421,7 @@ function drawStoryChar(d, x, ground, hgt, ch, t, speaking, cust, action){
     d.strokeStyle = '#f2c9a4'; d.lineWidth = r*0.28;
     d.beginPath(); d.moveTo(x-r*0.85, gy-hgt*0.6); d.lineTo(x-r*1.35, gy-hgt*0.42 + 8*Math.sin(t*4)); d.stroke();
     d.fillStyle = '#ffdfbd'; d.beginPath(); d.arc(x, hy, r, 0, 7); d.fill();
+    d.strokeStyle = 'rgba(40,32,25,0.9)'; d.lineWidth = 3; d.stroke();
     d.fillStyle = '#e8e8e8'; d.beginPath(); d.arc(x, hy-r*0.25, r*0.95, Math.PI, 0); d.fill();
     d.beginPath(); d.ellipse(x, hy+r*0.62, r*0.62, r*0.5, 0, 0, 7); d.fill();
     d.fillStyle = '#33291f';
@@ -749,66 +434,35 @@ function drawStoryChar(d, x, ground, hgt, ch, t, speaking, cust, action){
     }
     return;
   }
-  drawCharacter(d, x, ground, hgt, ch.kind === 'girl', t, ch.phase || 0, speaking, cust, action);
+  drawCharacter(d, x, ground, hgt, ch.kind === 'girl', t, ch.phase || 0, speaking);
 }
-function sceneOffset(idx){
-  if (!sceneOffsets[idx]) sceneOffsets[idx] = {main:{x:0,y:0,s:1}, other:{x:0,y:0,s:1}, text:{x:0,y:0,s:1}, stickers:[], props:[]};
-  return sceneOffsets[idx];
-}
-function drawStoryChars(d, scene, t, idx){
-  geom.main = null; geom.other = null;
+function drawStoryChars(d, scene, t){
   if (!scene.present || !scene.present.length) return;
-  var off = sceneOffset(idx);
   var main = scene.speaker || scene.present[0];
   var other = null;
   for (var i=0;i<scene.present.length;i++) if (scene.present[i] !== main){ other = scene.present[i]; break; }
-  var mainBaseH = main.kind === 'elder' ? 272 : main.kind === 'animal' ? 215 : 302;
-  var mainH = mainBaseH * off.main.s;
-  var mainGround = H-56 + off.main.y;
-  var mainX = ((swapLR ? W-152 : (scene.speaker ? 152 : 168))) + off.main.x;
-  var mainAction = $('actionSel') ? $('actionSel').value : 'stand';
+  var mainH = main.kind === 'elder' ? 272 : main.kind === 'animal' ? 215 : 302;
+  var mainGround = H-56;
+  var mainX = scene.speaker ? 152 : 168;
   d.font = '700 22px Arial';
-  drawStoryChar(d, mainX, mainGround, mainH, main, t, !!scene.speaker, getCust(scene, true), mainAction);
-  if (photoFaceImg && photoFaceImg.naturalWidth && (main.kind === 'boy' || main.kind === 'girl')){
-    var jAmp = mainAction === 'dance' ? 26 : mainAction === 'run' ? 16 : 12;
-    var jFr = mainAction === 'dance' ? 8 : 5.5;
-    var jNow = -Math.abs(Math.sin(t*jFr + (main.phase || 0))) * jAmp;
-    var rNow = mainH * ($('custBody').value === 'chibi' ? 0.27 : 0.19);
-    var hyNow = mainGround + jNow - mainH + rNow;
-    d.save(); d.beginPath(); d.arc(mainX, hyNow, rNow*0.96, 0, 7); d.clip();
-    var psc = Math.max((rNow*1.92)/photoFaceImg.naturalWidth, (rNow*1.92)/photoFaceImg.naturalHeight);
-    var pdw = photoFaceImg.naturalWidth*psc, pdh = photoFaceImg.naturalHeight*psc;
-    d.drawImage(photoFaceImg, mainX-pdw/2, hyNow-pdh/2, pdw, pdh);
-    d.restore();
-    d.strokeStyle = 'rgba(40,32,25,0.9)'; d.lineWidth = 3;
-    d.beginPath(); d.arc(mainX, hyNow, rNow*0.96, 0, 7); d.stroke();
-  }
-  if (heldTool){
-    d.font = '54px serif'; d.textAlign = 'center'; d.textBaseline = 'middle';
-    d.fillText(heldTool, mainX + 108*off.main.s, mainGround - mainH*0.42 + 8*Math.sin(t*6));
-  }
-  geom.main = {name: main.name, x0: mainX-98*off.main.s, x1: mainX+98*off.main.s, y0: mainGround-mainH-46, y1: mainGround+6};
+  drawStoryChar(d, mainX, mainGround, mainH, main, t, !!scene.speaker);
   var labelText = main.name + (scene.speaker ? ' 💬' : '');
   var lw2 = d.measureText(labelText).width + 30;
   d.fillStyle = 'rgba(15,15,25,0.72)';
   d.beginPath(); d.roundRect(mainX-lw2/2, mainGround-mainH-42, lw2, 34, 17); d.fill();
   d.fillStyle = '#ffffff'; d.textAlign = 'center'; d.textBaseline = 'middle';
   d.fillText(labelText, mainX, mainGround-mainH-24);
-  if (other && $('otherOn') && $('otherOn').checked){
-    var oBaseH = other.kind === 'elder' ? 262 : other.kind === 'animal' ? 205 : 288;
-    var oH = oBaseH * off.other.s;
-    var oGround = H-56 + off.other.y;
-    var oX = (swapLR ? 168 : W-152) + off.other.x;
-    drawStoryChar(d, oX, oGround, oH, other, t + 1.3, false, null, mainAction === 'sit' ? 'sit' : 'stand');
-    geom.other = {name: other.name, x0: oX-95*off.other.s, x1: oX+95*off.other.s, y0: oGround-oH-46, y1: oGround+6};
+  if (other){
+    var oH = other.kind === 'elder' ? 262 : other.kind === 'animal' ? 205 : 288;
+    drawStoryChar(d, W-152, H-56, oH, other, t + 1.3, false);
     var olw = d.measureText(other.name).width + 30;
     d.fillStyle = 'rgba(15,15,25,0.55)';
-    d.beginPath(); d.roundRect(oX-olw/2, oGround-oH-42, olw, 34, 17); d.fill();
-    d.fillStyle = '#ffffff'; d.fillText(other.name, oX, oGround-oH-24);
+    d.beginPath(); d.roundRect(W-152-olw/2, H-56-oH-42, olw, 34, 17); d.fill();
+    d.fillStyle = '#ffffff'; d.fillText(other.name, W-152, H-56-oH-24);
   }
   if (scene.emotion){
     d.font = '64px serif'; d.textAlign = 'center'; d.textBaseline = 'middle';
-    d.fillText(scene.emotion, mainX + 105*off.main.s, mainGround-mainH-18 + 8*Math.sin(t*5));
+    d.fillText(scene.emotion, mainX + 105, mainGround-mainH-18 + 8*Math.sin(t*5));
   }
 }
 function wrapWords(d, words, maxW){
@@ -826,25 +480,12 @@ function wrapWords(d, words, maxW){
 function draw(t){
   var d = ctx;
   d.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-  var shot = $('shotSel') ? $('shotSel').value : 'normal';
-  if (shot === 'wide'){
-    d.setTransform(1,0,0,1,0,0); d.fillStyle = '#8ec9ee'; d.fillRect(0,0,cv.width,cv.height);
-    d.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-    d.translate(W/2, H/2); d.scale(0.82, 0.82); d.translate(-W/2, -H/2);
-  } else if (shot === 'close'){
-    d.translate(W/2, H*0.55); d.scale(1.32, 1.32); d.translate(-W/2, -H*0.55);
-  } else if (shot === 'left'){
-    d.translate(W/2, H/2); d.scale(1.18, 1.18); d.translate(-W*0.34, -H/2);
-  } else if (shot === 'right'){
-    d.translate(W/2, H/2); d.scale(1.18, 1.18); d.translate(-W*0.66, -H/2);
-  }
   var scenes = getScenes();
   var dur = sceneDur();
   var total = scenes.length * dur;
   var tt = ((t % total) + total) % total;
   var idx = Math.floor(tt / dur);
   var local = tt - idx * dur;
-  currentT = t; currentIdx = idx;
   var scene = scenes[idx];
   var line = scene.text;
   var darkBg = ['night','rain','podcast'].indexOf(scene.bg) >= 0;
@@ -877,74 +518,25 @@ function draw(t){
     }
   }
 
-  if ($('captionSel') && $('captionSel').value === 'sad'){
-    d.fillStyle = 'rgba(8,8,22,0.38)'; d.fillRect(0,0,W,H);
-  }
-  var propsNow = sceneOffset(idx).props || [];
-  for (var pi=0; pi<propsNow.length; pi++){
-    var pr = propsNow[pi];
-    d.font = (62*pr.s) + 'px serif'; d.textAlign = 'center'; d.textBaseline = 'middle';
-    d.fillText(pr.emoji, pr.x, pr.y + 5*Math.sin(t*3 + pi*1.4));
-  }
-  drawStoryChars(d, scene, t, idx);
-  var curOff = sceneOffset(idx);
-  for (var si=0; si<curOff.stickers.length; si++){
-    var st = curOff.stickers[si];
-    var ssc = st.s * (1 + 0.12*Math.sin(t*5 + si*1.7));
-    d.save(); d.translate(st.x, st.y + 8*Math.sin(t*4 + si)); d.rotate(0.14*Math.sin(t*3 + si)); d.scale(ssc, ssc);
-    d.font = '56px serif'; d.textAlign = 'center'; d.textBaseline = 'middle';
-    d.fillText(st.emoji, 0, 0); d.restore();
-  }
+  drawStoryChars(d, scene, t);
 
-  /* scene text — upar ki taraf, characters ke upar jagah me */
   d.textAlign = 'center'; d.textBaseline = 'middle';
-  var textOff = sceneOffset(idx).text;
-  var capMode = $('captionSel') ? $('captionSel').value : 'classic';
-  var fontSize = Math.round(50 * textOff.s), wrapped = null, tries = 0;
+  var fontSize = 50, wrapped = null, tries = 0;
   while (tries < 5){
-    d.font = capMode === 'shayari' ? 'italic 900 ' + fontSize + 'px Georgia,serif'
-           : '900 ' + fontSize + 'px "Comic Sans MS","Arial Black",Impact,sans-serif';
-    wrapped = wrapWords(d, line.split(/\s+/), 470 * textOff.s);
-    if (wrapped.length <= 4 || fontSize <= Math.round(28 * textOff.s)) break;
+    d.font = '900 ' + fontSize + 'px "Comic Sans MS","Arial Black",Impact,sans-serif';
+    wrapped = wrapWords(d, line.split(/\s+/), 470);
+    if (wrapped.length <= 4 || fontSize <= 28) break;
     fontSize -= 7; tries++;
   }
   var lineH = fontSize + 14;
-  var startY = H*0.30 - (wrapped.length-1)*lineH/2 + textOff.y;
-  var maxRowW = 0;
-  wrapped.forEach(function(r){ var rw = d.measureText(r.join(' ')).width; if (rw > maxRowW) maxRowW = rw; });
-  geom.text = {x0: W/2-maxRowW/2+textOff.x, x1: W/2+maxRowW/2+textOff.x,
-               y0: startY-lineH*0.62, y1: startY+(wrapped.length-1)*lineH+lineH*0.62};
-  var textHgt = (wrapped.length-1)*lineH;
-  if (capMode === 'comedy'){
-    d.save(); d.translate(W/2+textOff.x, startY+textOff.y*0);
-    d.fillStyle = '#ffd23f'; d.strokeStyle = '#14141e'; d.lineWidth = 3;
-    d.beginPath();
-    for (var qp=0; qp<24; qp++){
-      var qa = qp*Math.PI/12;
-      var qr = qp%2 ? 0.72 : 1;
-      var qx = Math.cos(qa)*(maxRowW/2+52)*qr, qy = Math.sin(qa)*(textHgt/2+46)*qr;
-      if (qp===0) d.moveTo(qx,qy); else d.lineTo(qx,qy);
-    }
-    d.closePath(); d.fill(); d.stroke(); d.restore();
-  }
-  if (capMode === 'podcast'){
-    d.fillStyle = 'rgba(255,255,255,0.94)';
-    d.beginPath(); d.roundRect(W/2-maxRowW/2-26+textOff.x, startY-textHgt/2-34, maxRowW+52, textHgt+68, 18); d.fill();
-    d.strokeStyle = '#211d2a'; d.lineWidth = 3; d.stroke();
-  }
-  if (capMode === 'shayari'){
-    d.fillStyle = '#c93b2e'; d.font = '900 54px Georgia,serif'; d.textAlign = 'center'; d.textBaseline = 'middle';
-    d.fillText('“', W/2-maxRowW/2-24+textOff.x, startY-10);
-    d.fillText('”', W/2+maxRowW/2+24+textOff.x, startY+textHgt+10);
-  }
+  var startY = H*0.30 - (wrapped.length-1)*lineH/2;
   var spaceW = d.measureText(' ').width;
   var wi = 0;
-  d.fillStyle = capMode === 'podcast' ? '#211d2a' : capMode === 'romantic' ? '#ff5d8f'
-              : capMode === 'shayari' ? '#2b2118' : darkBg ? '#ffd23f' : '#211d2a';
+  d.fillStyle = darkBg ? '#ffd23f' : '#211d2a';
   for (var li=0; li<wrapped.length; li++){
     var rowText = wrapped[li].join(' ');
     var totalW = d.measureText(rowText).width;
-    var x = W/2 - totalW/2 + textOff.x;
+    var x = W/2 - totalW/2;
     for (var wj=0; wj<wrapped[li].length; wj++){
       var word = wrapped[li][wj];
       var ww = d.measureText(word).width;
@@ -954,7 +546,6 @@ function draw(t){
         var cxp = x + ww/2;
         var cyp = startY + li*lineH + 5*Math.sin(local*7 + wi*1.3) * (1-appear*0.5);
         d.save(); d.translate(cxp, cyp); d.scale(sc2, sc2);
-        if (capMode === 'karaoke') d.fillStyle = appear > 0.05 ? '#ff9f1c' : '#9aa3b5';
         d.lineWidth = 9; d.strokeStyle = darkBg ? 'rgba(20,16,30,0.88)' : 'rgba(255,255,255,0.9)';
         d.strokeText(word, 0, 0);
         d.fillText(word, 0, 0);
@@ -962,38 +553,6 @@ function draw(t){
       }
       x += ww + spaceW; wi++;
     }
-  }
-
-  if (capMode === 'breaking'){
-    d.fillStyle = '#c81e1e'; d.fillRect(0, H-112, W, 52);
-    d.font = '700 24px Arial'; d.textAlign = 'left'; d.textBaseline = 'middle'; d.fillStyle = '#ffffff';
-    var btxt = line + '   +++   ';
-    var btw = d.measureText(btxt).width + 30;
-    var bxOff = W - ((t*140) % (btw + W));
-    for (var bx2=bxOff; bx2<W; bx2+=btw) d.fillText(btxt, bx2, H-86);
-    d.beginPath(); d.roundRect(18, 62, 92, 38, 8); d.fillStyle = '#c81e1e'; d.fill();
-    d.fillStyle = '#ffffff'; d.font = '800 20px Arial'; d.textAlign = 'center';
-    d.fillText('LIVE', 64, 82);
-  }
-
-  /* watermark text + logo */
-  var wm = $('wmText').value.trim();
-  if (wm){
-    d.font = '700 23px Arial'; d.textAlign = 'right'; d.textBaseline = 'alphabetic';
-    d.globalAlpha = 0.92;
-    d.lineWidth = 5; d.strokeStyle = 'rgba(0,0,0,0.55)';
-    d.strokeText(wm, W-22, H-34);
-    d.fillStyle = '#ffffff'; d.fillText(wm, W-22, H-34);
-    d.globalAlpha = 1;
-  }
-  if (logoImg && logoImg.naturalWidth){
-    var ls = 84;
-    d.save(); d.beginPath(); d.rect(W-ls-22, 26, ls, ls); d.clip();
-    var lsc = Math.max(ls/logoImg.naturalWidth, ls/logoImg.naturalHeight);
-    var ldw = logoImg.naturalWidth*lsc, ldh = logoImg.naturalHeight*lsc;
-    d.drawImage(logoImg, W-ls-22+(ls-ldw)/2, 26+(ls-ldh)/2, ldw, ldh);
-    d.restore();
-    d.strokeStyle = 'rgba(255,255,255,0.9)'; d.lineWidth = 3; d.strokeRect(W-ls-22, 26, ls, ls);
   }
 
   var progAll = (local / dur);
@@ -1004,159 +563,6 @@ function draw(t){
   var label = (idx+1) + ' / ' + scenes.length;
   d.strokeText(label, W/2, 42); d.fillText(label, W/2, 42);
 }
-
-/* ---------- haath se hilana (drag) ---------- */
-function toVirtual(e){
-  var r = cv.getBoundingClientRect();
-  return {x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H};
-}
-function inBox(p, b){ return b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1; }
-function hitTest(p){
-  var off = sceneOffset(currentIdx);
-  var props = off.props || [];
-  for (var pi=props.length-1; pi>=0; pi--){
-    var pp = props[pi];
-    var pdx = p.x-pp.x, pdy = p.y-pp.y;
-    if (pdx*pdx + pdy*pdy <= Math.pow(54*pp.s, 2)) return {kind:'prop', index:pi, label:'Cheez ' + pp.emoji};
-  }
-  for (var i=off.stickers.length-1; i>=0; i--){
-    var st = off.stickers[i];
-    var dx = p.x-st.x, dy = p.y-st.y;
-    if (dx*dx + dy*dy <= Math.pow(46*st.s, 2)) return {kind:'sticker', index:i, label:'Emoji ' + st.emoji};
-  }
-  if (inBox(p, geom.text)) return {kind:'text', label:'Upar wala text'};
-  if (inBox(p, geom.main)) return {kind:'main', label:'Character: ' + geom.main.name};
-  if (inBox(p, geom.other)) return {kind:'other', label:'Character: ' + geom.other.name};
-  return null;
-}
-function selObject(){
-  if (!sel) return null;
-  var off = sceneOffset(currentIdx);
-  if (sel.kind === 'sticker') return off.stickers[sel.index] || null;
-  if (sel.kind === 'prop') return (off.props || [])[sel.index] || null;
-  return off[sel.kind];
-}
-function refreshSelInfo(){
-  var o = selObject();
-  if (!sel || !o){ $('selInfo').textContent = 'Kuch choose nahi hai — pehle canvas par character/text/emoji ko chhuo'; $('selSize').value = 100; return; }
-  $('selInfo').textContent = 'Pakda hai: ' + sel.label + ' (size ' + Math.round(o.s*100) + '%)';
-  $('selSize').value = Math.round(o.s*100);
-}
-function pauseForEdit(){
-  if (playing && !recording){
-    playing = false; cancelAnimationFrame(rafId); stopAllAudio();
-    if (previewTimer) clearTimeout(previewTimer);
-    $('status').textContent = '✋ Hilane ke liye ruka hai — khisko, phir Preview dabao.';
-  }
-}
-cv.addEventListener('pointerdown', function(e){
-  if (recording) return;
-  var p = toVirtual(e);
-  var hit = hitTest(p);
-  if (!hit){ sel = null; refreshSelInfo(); return; }
-  pauseForEdit();
-  sel = hit;
-  var o = selObject();
-  if (!o) return;
-  dragState = {startX: p.x, startY: p.y, initX: o.x !== undefined ? o.x : o.x, initY: o.y !== undefined ? o.y : o.y};
-  /* sticker ke liye x/y uske apne hain, baaki ke liye offset x/y */
-  if (sel.kind === 'sticker'){ dragState.initX = o.x; dragState.initY = o.y; }
-  else { dragState.initX = o.x; dragState.initY = o.y; }
-  try { cv.setPointerCapture(e.pointerId); } catch(err){}
-  refreshSelInfo();
-  $('status').textContent = '✋ Pakad liya: ' + sel.label + ' — ungli se hilao, Size slider se bada-chota karo.';
-  draw(currentT);
-  e.preventDefault();
-});
-cv.addEventListener('pointermove', function(e){
-  if (!dragState || recording) return;
-  var p = toVirtual(e), o = selObject();
-  if (!o) return;
-  o.x = dragState.initX + (p.x - dragState.startX);
-  o.y = dragState.initY + (p.y - dragState.startY);
-  draw(currentT);
-  e.preventDefault();
-});
-function endDrag(){ dragState = null; }
-cv.addEventListener('pointerup', endDrag);
-cv.addEventListener('pointercancel', endDrag);
-$('selSize').addEventListener('input', function(){
-  var o = selObject(); if (!o) return;
-  o.s = parseInt(this.value, 10) / 100;
-  refreshSelInfoKeep();
-  draw(currentT);
-});
-function refreshSelInfoKeep(){
-  var o = selObject(); if (!o) return;
-  $('selInfo').textContent = 'Pakda hai: ' + sel.label + ' (size ' + Math.round(o.s*100) + '%)';
-}
-$('resetSceneBtn').addEventListener('click', function(){
-  sceneOffsets[currentIdx] = {main:{x:0,y:0,s:1}, other:{x:0,y:0,s:1}, text:{x:0,y:0,s:1}, stickers:[], props:[]};
-  sel = null; refreshSelInfo(); draw(currentT);
-  $('status').textContent = 'Is scene ki jagah reset ho gayi.';
-});
-$('delStickerBtn').addEventListener('click', function(){
-  var off = sceneOffset(currentIdx);
-  if (!off.props) off.props = [];
-  if (sel && sel.kind === 'sticker' && off.stickers[sel.index]) off.stickers.splice(sel.index, 1);
-  else if (sel && sel.kind === 'prop' && off.props[sel.index]) off.props.splice(sel.index, 1);
-  else if (off.stickers.length) off.stickers.pop();
-  else if (off.props.length) off.props.pop();
-  sel = null; refreshSelInfo(); draw(currentT);
-});
-$('propBtns').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if (!b) return;
-  var off = sceneOffset(currentIdx);
-  if (!off.props) off.props = [];
-  var n = off.props.length;
-  var pr = {emoji: b.getAttribute('data-prop'), x: W/2 + (n%3-1)*90, y: H*0.80 + (n%2)*36, s: 1};
-  off.props.push(pr);
-  sel = {kind:'prop', index: off.props.length-1, label:'Cheez ' + pr.emoji};
-  refreshSelInfo(); draw(currentT);
-  $('status').textContent = 'Cheez lag gayi — ab use ungli se hilao.';
-});
-$('toolBtns').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if (!b) return;
-  heldTool = b.getAttribute('data-tool') || '';
-  draw(currentT);
-  $('status').textContent = heldTool ? 'Tool pakad liya: ' + heldTool : 'Tool hata diya.';
-});
-$('swapBtn').addEventListener('click', function(){
-  swapLR = !swapLR; draw(currentT);
-  $('status').textContent = 'Left-Right badal gaya.';
-});
-$('otherOn').addEventListener('change', function(){ draw(currentT); });
-$('photoFaceInput').addEventListener('change', function(){
-  var f = this.files && this.files[0];
-  if (!f){ photoFaceImg = null; $('photoInfo').textContent = ''; $('clearPhoto').style.display = 'none'; return; }
-  var img = new Image();
-  img.onload = function(){
-    photoFaceImg = img;
-    $('photoInfo').textContent = '📷 Photo-chehra lag gaya — lead character ka chehra ye hoga.';
-    $('clearPhoto').style.display = 'inline-block';
-    draw(currentT);
-  };
-  img.src = URL.createObjectURL(f);
-});
-$('clearPhoto').addEventListener('click', function(){
-  photoFaceImg = null; $('photoFaceInput').value = '';
-  $('photoInfo').textContent = ''; this.style.display = 'none'; draw(currentT);
-});
-['custBody','custFace','custHair','custOutfit','custAccessory','custExpr','actionSel','shotSel','captionSel'].forEach(function(id){
-  var el = $(id); if (el) el.addEventListener('change', function(){ draw(currentT); });
-});
-var custColorEl = $('custColor');
-if (custColorEl) custColorEl.addEventListener('input', function(){ draw(currentT); });
-$('stickerBtns').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if (!b) return;
-  var off = sceneOffset(currentIdx);
-  var n = off.stickers.length;
-  var st = {emoji: b.getAttribute('data-emoji'), x: W/2 + (n%3-1)*70, y: H*0.60 + (n%3)*46, s: 1};
-  off.stickers.push(st);
-  sel = {kind:'sticker', index: off.stickers.length-1, label:'Emoji ' + st.emoji};
-  refreshSelInfo(); draw(currentT);
-  $('status').textContent = 'Emoji lag gaya — ab use ungli se hilao.';
-});
 
 /* ---------- audio ---------- */
 function ensureAudio(){
@@ -1169,16 +575,10 @@ function ensureAudio(){
   if (AC.state === 'suspended') AC.resume();
   return true;
 }
-function scheduleMusic(audioStart, totalDurVal, uploadedBuffer){
-  if (!$('musicOn').checked || !ensureAudio()) return;
-  var musicGain = AC.createGain(); musicGain.gain.value = uploadedBuffer ? 0.55 : 0.34;
+function scheduleMusic(audioStart, totalDurVal){
+  if (!ensureAudio()) return;
+  var musicGain = AC.createGain(); musicGain.gain.value = 0.34;
   musicGain.connect(recDest); musicGain.connect(AC.destination);
-  if (uploadedBuffer){
-    var src = AC.createBufferSource(); src.buffer = uploadedBuffer;
-    if (uploadedBuffer.duration < totalDurVal) src.loop = true;
-    src.connect(musicGain); src.start(audioStart); src.stop(audioStart + totalDurVal + 0.15);
-    audioSources.push(src); return;
-  }
   var notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33,
                659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 493.88];
   var step = 0.34, count = Math.ceil(totalDurVal / step);
@@ -1196,12 +596,10 @@ function scheduleMusic(audioStart, totalDurVal, uploadedBuffer){
 }
 function loadVoiceBuffers(texts){
   voiceBuffers = []; voiceOnline = true;
-  if (!$('voiceOn').checked || !ensureAudio()) return Promise.resolve();
-  var lang = $('voiceLang').value;
-  var tl = lang.indexOf('hi') === 0 ? 'hi' : 'en';
+  if (!ensureAudio()) return Promise.resolve();
   var jobs = texts.map(function(line){
     var clean = cleanForVoice(line);
-    var url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=' + tl + '&client=tw-ob&q=' + encodeURIComponent(clean.slice(0, 180));
+    var url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=hi&client=tw-ob&q=' + encodeURIComponent(clean.slice(0, 180));
     return fetch(url).then(function(r){
       if (!r.ok) throw new Error('tts http ' + r.status);
       return r.arrayBuffer();
@@ -1209,14 +607,6 @@ function loadVoiceBuffers(texts){
       .catch(function(){ voiceOnline = false; return null; });
   });
   return Promise.all(jobs).then(function(bufs){ voiceBuffers = bufs; });
-}
-function loadMusicBuffer(){
-  if (!uploadedMusicFile || !ensureAudio()) return Promise.resolve(null);
-  if (uploadedMusicBuffer) return Promise.resolve(uploadedMusicBuffer);
-  return uploadedMusicFile.arrayBuffer()
-    .then(function(ab){ return AC.decodeAudioData(ab); })
-    .then(function(buf){ uploadedMusicBuffer = buf; return buf; })
-    .catch(function(){ $('musicInfo').textContent = 'Ye music file nahi chali — ready music chalega.'; return null; });
 }
 function pickVoice(kind){
   var vs = speechVoices.length ? speechVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
@@ -1226,7 +616,6 @@ function pickVoice(kind){
   return find(/kalpana|swara|heera|female|zira/i) || find(/hi|hindi/i);
 }
 function scheduleVoices(audioStart, scenes){
-  var lang = $('voiceLang').value;
   var dur = sceneDur();
   for (var i=0;i<scenes.length;i++){
     var sc = scenes[i];
@@ -1243,11 +632,11 @@ function scheduleVoices(audioStart, scenes){
       src.connect(g); g.connect(recDest); g.connect(AC.destination);
       src.start(Math.max(at, AC.currentTime));
       audioSources.push(src);
-    } else if ($('voiceOn').checked && window.speechSynthesis){
+    } else if (window.speechSynthesis){
       (function(scn, delayMs){
         var timer = setTimeout(function(){
           var u = new SpeechSynthesisUtterance(cleanForVoice(scn.text));
-          u.lang = lang;
+          u.lang = 'hi-IN';
           var kind = scn.speaker ? scn.speaker.kind : 'narrator';
           if (kind === 'boy'){ u.pitch = 0.8; u.rate = 1.0; }
           else if (kind === 'girl'){ u.pitch = 1.3; u.rate = 1.05; }
@@ -1284,8 +673,7 @@ function startSession(isRecord){
   var total = totalDur();
   $('status').textContent = 'Awaaz taiyaar ho rahi hai...';
   ensureAudio();
-  Promise.all([loadVoiceBuffers(texts), loadMusicBuffer()]).then(function(results){
-    var musicBuf = results[1];
+  loadVoiceBuffers(texts).then(function(){
     if (isRecord){
       if (!window.MediaRecorder || !cv.captureStream){
         $('status').textContent = 'Is browser mein recording support nahi hai — Chrome browser mein kholo.';
@@ -1307,12 +695,12 @@ function startSession(isRecord){
       $('status').textContent = '⏺ Video ban raha hai... page band mat karna!';
     } else {
       recording = false;
-      $('status').textContent = voiceOnline || !$('voiceOn').checked ? 'Preview chal raha hai...' : 'Preview chal raha hai (online awaaz nahi mili, phone ki awaaz chalegi)...';
+      $('status').textContent = voiceOnline ? 'Preview chal raha hai...' : 'Preview chal raha hai (online awaaz nahi mili, phone ki awaaz chalegi)...';
     }
     stopAllAudio();
     if (previewTimer) clearTimeout(previewTimer);
     var audioStart = AC ? AC.currentTime + 0.08 : 0;
-    if (AC){ scheduleMusic(audioStart, total, musicBuf); scheduleVoices(audioStart, scenes); }
+    if (AC){ scheduleMusic(audioStart, total); scheduleVoices(audioStart, scenes); }
     playing = true; startTs = performance.now();
     cancelAnimationFrame(rafId); rafId = requestAnimationFrame(frame);
     if (!isRecord){
@@ -1328,7 +716,7 @@ function stopRecording(){
 }
 function finishRecording(){
   $('recBtn').disabled = false; $('playBtn').disabled = false;
-  $('status').textContent = voiceOnline || !$('voiceOn').checked ? '✅ Video taiyaar hai!' : '✅ Video taiyaar hai! (Note: online awaaz nahi mili, isliye video me music hai, voice nahi)';
+  $('status').textContent = voiceOnline ? '✅ Video taiyaar hai!' : '✅ Video taiyaar hai! (Note: online awaaz nahi mili, isliye video me music hai, voice nahi)';
   lastExt = mimeType.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
   lastBlob = new Blob(chunks, {type: mimeType || 'video/webm'});
   var url = URL.createObjectURL(lastBlob);
@@ -1340,106 +728,9 @@ function finishRecording(){
 }
 $('playBtn').addEventListener('click', function(){ startSession(false); });
 $('recBtn').addEventListener('click', function(){ startSession(true); });
+$('storyText').addEventListener('input', function(){ scenesCache.key = null; draw(0.01); });
 
-/* ---------- controls ---------- */
-$('storyText').addEventListener('input', function(){ scenesCache.key = null; sceneOffsets = {}; sel = null; refreshSelInfo(); draw(0.01); });
-$('wmText').addEventListener('input', function(){ draw(0.01); });
-$('sizeSel').addEventListener('change', resizeCanvas);
-$('qualitySel').addEventListener('change', resizeCanvas);
-$('logoInput').addEventListener('change', function(){
-  var f = this.files && this.files[0];
-  if (!f){ logoImg = null; $('logoInfo').textContent = ''; return; }
-  var img = new Image();
-  img.onload = function(){ logoImg = img; $('logoInfo').textContent = 'Logo lag gaya — har video par upar dikhega.'; draw(0.01); };
-  img.src = URL.createObjectURL(f);
-});
-$('musicInput').addEventListener('change', function(){
-  uploadedMusicFile = this.files && this.files[0] ? this.files[0] : null;
-  uploadedMusicBuffer = null;
-  if (uploadedMusicFile){
-    $('musicInfo').textContent = '🎵 ' + uploadedMusicFile.name + ' — video me yahi chalega.';
-    $('clearMusic').style.display = 'inline-block';
-  } else { $('musicInfo').textContent = ''; $('clearMusic').style.display = 'none'; }
-});
-$('clearMusic').addEventListener('click', function(){
-  uploadedMusicFile = null; uploadedMusicBuffer = null;
-  $('musicInput').value = ''; $('musicInfo').textContent = ''; this.style.display = 'none';
-});
-
-/* ---------- save / share ---------- */
-function saveDesign(){
-  var state = {
-    story: $('storyText').value,
-    voiceOn: $('voiceOn').checked, voiceLang: $('voiceLang').value,
-    musicOn: $('musicOn').checked, wm: $('wmText').value,
-    size: $('sizeSel').value, quality: $('qualitySel').value, offsets: sceneOffsets,
-    custBody: $('custBody').value, custFace: $('custFace').value, custHair: $('custHair').value,
-    custOutfit: $('custOutfit').value, custColor: $('custColor').value, custAccessory: $('custAccessory').value,
-    custExpr: $('custExpr').value, action: $('actionSel').value, shot: $('shotSel').value,
-    caption: $('captionSel').value, otherOn: $('otherOn').checked, swapLR: swapLR, heldTool: heldTool
-  };
-  try { localStorage.setItem('avm_story_v1', JSON.stringify(state)); $('status').textContent = '💾 Kahani save ho gayi — agli baar khud load ho jayegi.'; }
-  catch(e){ $('status').textContent = 'Is browser mein save nahi ho raha.'; }
-}
-function loadDesign(){
-  var raw;
-  try { raw = localStorage.getItem('avm_story_v1'); } catch(e){ return; }
-  if (!raw) return;
-  var s;
-  try { s = JSON.parse(raw); } catch(e){ return; }
-  if (s.story) $('storyText').value = s.story;
-  if (typeof s.voiceOn === 'boolean') $('voiceOn').checked = s.voiceOn;
-  if (s.voiceLang) $('voiceLang').value = s.voiceLang;
-  if (typeof s.musicOn === 'boolean') $('musicOn').checked = s.musicOn;
-  if (typeof s.wm === 'string') $('wmText').value = s.wm;
-  if (s.size) $('sizeSel').value = s.size;
-  if (s.quality) $('qualitySel').value = s.quality;
-  if (s.offsets && typeof s.offsets === 'object') sceneOffsets = s.offsets;
-  if (s.custBody) $('custBody').value = s.custBody;
-  if (s.custFace) $('custFace').value = s.custFace;
-  if (s.custHair) $('custHair').value = s.custHair;
-  if (s.custOutfit) $('custOutfit').value = s.custOutfit;
-  if (s.custColor) $('custColor').value = s.custColor;
-  if (s.custAccessory) $('custAccessory').value = s.custAccessory;
-  if (s.custExpr) $('custExpr').value = s.custExpr;
-  if (s.action) $('actionSel').value = s.action;
-  if (s.shot) $('shotSel').value = s.shot;
-  if (s.caption) $('captionSel').value = s.caption;
-  if (typeof s.otherOn === 'boolean') $('otherOn').checked = s.otherOn;
-  if (typeof s.swapLR === 'boolean') swapLR = s.swapLR;
-  if (typeof s.heldTool === 'string') heldTool = s.heldTool;
-  scenesCache.key = null;
-}
-$('saveBtn').addEventListener('click', saveDesign);
-$('shareBtn').addEventListener('click', function(){
-  var scenes = getScenes();
-  var text = scenes.map(function(s){ return (s.speaker ? s.speaker.name + ': ' : '') + s.text; }).join('\n');
-  if (lastBlob && navigator.canShare){
-    try {
-      var f = new File([lastBlob], 'story-video.' + lastExt, {type: lastBlob.type || 'video/webm'});
-      if (navigator.canShare({files: [f]})){
-        navigator.share({title: 'Story Video Maker', text: text, files: [f]})
-          .then(function(){ $('status').textContent = 'Share ho gaya!'; })
-          .catch(function(){ $('status').textContent = 'Share cancel ho gaya.'; });
-        return;
-      }
-    } catch(e){}
-  }
-  if (navigator.share){
-    navigator.share({title: 'Story Video Maker', text: text})
-      .then(function(){ $('status').textContent = 'Share ho gaya! Video file alag se download karke bhejo.'; })
-      .catch(function(){ $('status').textContent = 'Share cancel ho gaya.'; });
-  } else if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){
-      $('status').textContent = 'Kahani copy ho gayi — video download karke saath share karo.';
-    }).catch(function(){ $('status').textContent = 'Copy nahi hua — video download karke bhejo.'; });
-  } else {
-    $('status').textContent = 'Video download karke share karo.';
-  }
-});
-
-loadDesign();
-resizeCanvas();
+draw(0.01);
 </script>
 </body>
 </html>
