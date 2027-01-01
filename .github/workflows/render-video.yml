@@ -1,0 +1,74 @@
+name: Render Story Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: "Poori kahani ya lyrics (Story / lyrics)"
+        required: true
+        type: string
+      title:
+        description: "Video title"
+        required: false
+        default: "Story Video"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Checkout this repo (app + server)
+        uses: actions/checkout@v4
+
+      - name: Checkout drawn-by-code engine
+        uses: actions/checkout@v4
+        with:
+          repository: illodev/drawn-by-code
+          path: drawn-by-code
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install tools (ffmpeg, fonts, edge-tts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-color-emoji
+          pip3 install --break-system-packages edge-tts || pip3 install edge-tts
+          which google-chrome chromium chromium-browser google-chrome-stable || true
+
+      - name: Install engine deps
+        run: npm --prefix drawn-by-code install --omit=dev
+
+      - name: Write story file
+        env:
+          STORY_INPUT: ${{ inputs.story }}
+        run: printf '%s' "$STORY_INPUT" > story.txt
+
+      - name: Render video
+        env:
+          DRAWN_BY_CODE_DIR: ${{ github.workspace }}/drawn-by-code
+        run: node server/renderCli.js --story-file story.txt --out-dir out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-video
+          path: out/story-video.mp4
+          retention-days: 7
+
+      - name: Publish release (public download link)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "render-${{ github.run_id }}" out/story-video.mp4 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "${{ inputs.title }}" \
+            --notes "Story video rendered by GitHub Actions. Engine: drawn-by-code (MIT)."
