@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Story Video Maker — Kahani daalo, video banao</title>
 <style>
   * { box-sizing: border-box; }
@@ -672,11 +675,14 @@ function loadVoiceBuffers(texts){
   var jobs = texts.map(function(line){
     var clean = cleanForVoice(line);
     var url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=hi&client=tw-ob&q=' + encodeURIComponent(clean.slice(0, 180));
-    return fetch(url).then(function(r){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var ftimer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 3000) : null;
+    return fetch(url, ctrl ? {signal: ctrl.signal} : undefined).then(function(r){
+      if (ftimer) clearTimeout(ftimer);
       if (!r.ok) throw new Error('tts http ' + r.status);
       return r.arrayBuffer();
     }).then(function(ab){ return AC.decodeAudioData(ab); })
-      .catch(function(){ voiceOnline = false; return null; });
+      .catch(function(){ if (ftimer) clearTimeout(ftimer); voiceOnline = false; return null; });
   });
   return Promise.all(jobs).then(function(bufs){ voiceBuffers = bufs; });
 }
@@ -745,7 +751,9 @@ function startSession(isRecord){
   var total = totalDur();
   $('status').textContent = 'Awaaz taiyaar ho rahi hai...';
   ensureAudio();
-  loadVoiceBuffers(texts).then(function(){
+  var voiceWork = loadVoiceBuffers(texts);
+  var voiceTimeout = new Promise(function(res){ setTimeout(res, 3000); });
+  Promise.race([voiceWork, voiceTimeout]).then(function(){
     if (isRecord){
       if (!window.MediaRecorder || !cv.captureStream){
         $('status').textContent = 'Is browser mein recording support nahi hai — Chrome browser mein kholo.';
