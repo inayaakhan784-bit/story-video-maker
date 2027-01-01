@@ -54,7 +54,7 @@ var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var playing = false, recording = false, startTs = 0, rafId = 0;
 var chunks = [], recorder = null, mimeType = '';
 var AC = null, recDest = null, audioSources = [], speechTimers = [], voiceBuffers = [], voiceOnline = true;
-var lastBlob = null, lastExt = 'webm', previewTimer = null;
+var lastBlob = null, lastExt = 'webm', previewTimer = null, sessionId = 0, lastStatusIdx = -1;
 var scenesCache = {key: null, val: null}, storyBgCache = {}, speechVoices = [];
 if (window.speechSynthesis){ speechVoices = window.speechSynthesis.getVoices() || [];
   window.speechSynthesis.onvoiceschanged = function(){ speechVoices = window.speechSynthesis.getVoices() || []; }; }
@@ -563,6 +563,10 @@ function draw(t){
   var local = tt - idx * dur;
   var scene = scenes[idx];
   var line = scene.text;
+  if (idx !== lastStatusIdx){
+    lastStatusIdx = idx;
+    if (playing || recording) $('status').textContent = 'Scene ' + (idx+1) + '/' + scenes.length + ' • ' + scene.bg + (scene.speaker ? ' • ' + scene.speaker.name : '');
+  }
   var darkBg = ['night','rain','podcast'].indexOf(scene.bg) >= 0;
   d.drawImage(bgStory(scene.bg || 'park'), 0, 0);
 
@@ -661,6 +665,7 @@ function scheduleMusic(audioStart, totalDurVal){
     var osc = AC.createOscillator(), g = AC.createGain();
     osc.type = 'triangle'; osc.frequency.value = notes[i % notes.length];
     var t0 = audioStart + i*step;
+    if (t0 < AC.currentTime - 0.05) continue;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + step*1.6);
@@ -726,7 +731,7 @@ function scheduleVoices(audioStart, scenes){
           window.speechSynthesis.speak(u);
         }, delayMs);
         speechTimers.push(timer);
-      })(sc, (i*dur + 0.12) * 1000);
+      })(sc, Math.max(0, (i*dur + 0.12 - (performance.now() - startTs) / 1000) * 1000));
     }
   }
 }
@@ -749,46 +754,49 @@ function startSession(isRecord){
   var scenes = getScenes();
   var texts = scenes.map(function(s){ return s.text; });
   var total = totalDur();
-  $('status').textContent = 'Awaaz taiyaar ho rahi hai...';
   ensureAudio();
-  var voiceWork = loadVoiceBuffers(texts);
-  var voiceTimeout = new Promise(function(res){ setTimeout(res, 3000); });
-  Promise.race([voiceWork, voiceTimeout]).then(function(){
-    if (isRecord){
-      if (!window.MediaRecorder || !cv.captureStream){
-        $('status').textContent = 'Is browser mein recording support nahi hai — Chrome browser mein kholo.';
-        $('recBtn').disabled = false; $('playBtn').disabled = false; return;
-      }
-      var stream = new MediaStream();
-      cv.captureStream(30).getVideoTracks().forEach(function(tr){ stream.addTrack(tr); });
-      if (recDest) recDest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
-      var cand = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
-      mimeType = '';
-      for (var i=0;i<cand.length;i++) if (MediaRecorder.isTypeSupported(cand[i])){ mimeType = cand[i]; break; }
-      chunks = [];
-      recorder = new MediaRecorder(stream, mimeType ? {mimeType: mimeType, videoBitsPerSecond: 6000000} : undefined);
-      recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
-      recorder.onstop = finishRecording;
-      recorder.start(200);
-      recording = true;
-      $('recBtn').disabled = true; $('playBtn').disabled = true;
-      $('status').textContent = '⏺ Video ban raha hai... page band mat karna!';
-    } else {
-      recording = false;
-      $('status').textContent = voiceOnline ? 'Preview chal raha hai...' : 'Preview chal raha hai (online awaaz nahi mili, phone ki awaaz chalegi)...';
+  sessionId++; var mySession = sessionId;
+  stopAllAudio();
+  if (previewTimer) clearTimeout(previewTimer);
+  lastStatusIdx = -1;
+  var audioStart = AC ? AC.currentTime + 0.08 : 0;
+  if (isRecord){
+    if (!window.MediaRecorder || !cv.captureStream){
+      $('status').textContent = 'Is browser mein recording support nahi hai — Chrome browser mein kholo.';
+      return;
     }
-    stopAllAudio();
-    if (previewTimer) clearTimeout(previewTimer);
-    var audioStart = AC ? AC.currentTime + 0.08 : 0;
+    var stream = new MediaStream();
+    cv.captureStream(30).getVideoTracks().forEach(function(tr){ stream.addTrack(tr); });
+    if (recDest) recDest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+    var cand = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    mimeType = '';
+    for (var i=0;i<cand.length;i++) if (MediaRecorder.isTypeSupported(cand[i])){ mimeType = cand[i]; break; }
+    chunks = [];
+    recorder = new MediaRecorder(stream, mimeType ? {mimeType: mimeType, videoBitsPerSecond: 6000000} : undefined);
+    recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = finishRecording;
+    recorder.start(200);
+    recording = true;
+    $('recBtn').disabled = true; $('playBtn').disabled = true;
+    $('status').textContent = '⏺ Video ban raha hai... page band mat karna!';
+  } else {
+    recording = false;
+    $('status').textContent = 'Preview chal raha hai...';
+  }
+  /* animation turant chale — awaaz ka wait nahi karegi */
+  playing = true; startTs = performance.now();
+  cancelAnimationFrame(rafId); rafId = requestAnimationFrame(frame);
+  if (!isRecord){
+    previewTimer = setTimeout(function(){ if (playing && !recording){ playing = false; cancelAnimationFrame(rafId); $('status').textContent = 'Preview khatam — Video Banao dabao download ke liye.'; } }, total*1000 + 200);
+  }
+  loadVoiceBuffers(texts).then(function(){
+    if (mySession !== sessionId || (!playing && !recording)) return;
     if (AC){ scheduleMusic(audioStart, total); scheduleVoices(audioStart, scenes); }
-    playing = true; startTs = performance.now();
-    cancelAnimationFrame(rafId); rafId = requestAnimationFrame(frame);
-    if (!isRecord){
-      previewTimer = setTimeout(function(){ if (playing && !recording){ playing = false; cancelAnimationFrame(rafId); $('status').textContent = 'Preview khatam — Video Banao dabao download ke liye.'; } }, total*1000 + 200);
-    }
+    if (!isRecord) $('status').textContent = voiceOnline ? 'Preview chal raha hai...' : 'Preview chal raha hai (online awaaz nahi mili, phone ki awaaz chalegi)...';
   });
 }
 function stopRecording(){
+  sessionId++;
   recording = false; playing = false;
   cancelAnimationFrame(rafId);
   stopAllAudio();
@@ -808,7 +816,10 @@ function finishRecording(){
 }
 if ($('storyText')) $('storyText').addEventListener('input', function(){
   scenesCache.key = null;
-  if (!playing) draw(0.45); /* likhte hi nayi kahani ki pehli image dikhe */
+  if (!playing){
+    draw(0.45); /* likhte hi nayi kahani ki pehli image dikhe */
+    $('status').textContent = '✅ ' + getScenes().length + ' scenes ban gaye — Preview Chalao dabao';
+  }
 });
 $('playBtn').addEventListener('click', function(){ startSession(false); });
 $('recBtn').addEventListener('click', function(){ startSession(true); });
