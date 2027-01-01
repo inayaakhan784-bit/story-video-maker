@@ -27,14 +27,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🎬 Story Video Maker</h1>
-  <div class="sub">Kahani daalo → Preview dekho → Video banao!</div>
-
   <canvas id="cv" width="540" height="960"></canvas>
-
-  <label>📖 Tumhari kahani (naam likho, dialogue quotes me daalo)</label>
-  <textarea id="storyText">Ek gaon mein Aarav aur Meera rehte the. Aarav school jaane se darta tha. Meera ne kaha, "Daro mat, main hamesha tumhare saath hoon!" Dada ji muskuraye aur bole, "Mehnat karne walo ki haar kabhi nahi hoti." Phir dono khush hokar school gaye. Teacher ne kaha, "Bahut badhiya, Aarav!" Aarav has pada aur bola, "Ab mujhe dar nahi lagta!" Poora gaon khushi se jhoom utha.</textarea>
-  <div class="hint">Jaise: <b>Meera ne kaha, “Daro mat!”</b> — characters, jagah, awaaz aur emotion khud banegi. Video lagbhag 30 second ki hogi.</div>
 
   <div class="row">
     <button class="big" id="playBtn">▶ Preview Chalao</button>
@@ -46,7 +39,6 @@
     <video id="result" controls playsinline></video><br>
     <a id="dl" download="story-video.webm">⬇ Video Download Karo</a>
   </div>
-  <div class="hint">Record ke time page band mat karna.</div>
 </div>
 
 <script>
@@ -178,10 +170,10 @@ function parseStory(text){
             bg: bgHere, emotion: detectEmotion(sent)};
   });
 }
+var DEFAULT_STORY = 'Ek gaon mein Aarav aur Meera rehte the. Aarav school jaane se darta tha. Meera ne kaha, "Daro mat, main hamesha tumhare saath hoon!" Dada ji muskuraye aur bole, "Mehnat karne walo ki haar kabhi nahi hoti." Phir dono khush hokar school gaye. Teacher ne kaha, "Bahut badhiya, Aarav!" Aarav has pada aur bola, "Ab mujhe dar nahi lagta!" Poora gaon khushi se jhoom utha.';
 function getScenes(){
-  var key = $('storyText').value;
-  if (scenesCache.key === key) return scenesCache.val;
-  scenesCache = {key: key, val: parseStory(key)};
+  if (scenesCache.val) return scenesCache.val;
+  scenesCache = {key: 'default', val: parseStory(DEFAULT_STORY)};
   return scenesCache.val;
 }
 function sceneDur(){
@@ -728,9 +720,7 @@ function finishRecording(){
 }
 $('playBtn').addEventListener('click', function(){ startSession(false); });
 $('recBtn').addEventListener('click', function(){ startSession(true); });
-$('storyText').addEventListener('input', function(){ scenesCache.key = null; draw(0.01); });
-
-draw(0.01);
+/* shuru me image khaali — Preview dabane par animation chalegi */
 </script>
 </body>
 </html>
