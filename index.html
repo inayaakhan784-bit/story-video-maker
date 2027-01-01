@@ -55,6 +55,8 @@ var playing = false, recording = false, startTs = 0, rafId = 0;
 var chunks = [], recorder = null, mimeType = '';
 var AC = null, recDest = null, audioSources = [], speechTimers = [], voiceBuffers = [], voiceOnline = true;
 var lastBlob = null, lastExt = 'webm', previewTimer = null, sessionId = 0, lastStatusIdx = -1;
+/* Server ka URL yahan daalo jab server deploy ho jaye (khaali = browser wala apna record chalega) */
+var BACKEND_URL = '';
 var scenesCache = {key: null, val: null}, storyBgCache = {}, speechVoices = [];
 if (window.speechSynthesis){ speechVoices = window.speechSynthesis.getVoices() || [];
   window.speechSynthesis.onvoiceschanged = function(){ speechVoices = window.speechSynthesis.getVoices() || []; }; }
@@ -750,7 +752,49 @@ function frame(now){
   if (recording && el >= totalDur()){ stopRecording(); return; }
   rafId = requestAnimationFrame(frame);
 }
+function startServerJob(){
+  var story = $('storyText') ? $('storyText').value : '';
+  if (!story.trim()){ $('status').textContent = 'Pehle kahani likho.'; return; }
+  sessionId++; var mySession = sessionId;
+  var base = BACKEND_URL.replace(/\/$/, '');
+  $('recBtn').disabled = true; $('playBtn').disabled = true;
+  $('status').textContent = 'Server par video ban raha hai...';
+  fetch(base + '/api/jobs', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({story: story})})
+    .then(function(r){ if (!r.ok) throw new Error('server ' + r.status); return r.json(); })
+    .then(function(job){ pollServerJob(base, job.id, mySession); })
+    .catch(function(){
+      $('status').textContent = 'Server nahi mila — is device par hi video ban raha hai...';
+      BACKEND_URL = '';
+      startSession(true);
+    });
+}
+function pollServerJob(base, id, mySession){
+  if (mySession !== sessionId) return;
+  fetch(base + '/api/jobs/' + id)
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (mySession !== sessionId) return;
+      $('status').textContent = '⏳ ' + (j.stage || '') + ' (' + Math.round(j.progress || 0) + '%) — page band mat karna';
+      if (j.status === 'done'){
+        var url = base + '/api/jobs/' + id + '/download';
+        $('result').src = url;
+        var dl = $('dl'); dl.href = url; dl.download = 'story-video.mp4'; dl.textContent = '⬇ Video Download Karo (.mp4)';
+        $('done').style.display = 'block';
+        $('status').textContent = '✅ Video taiyaar hai!';
+        $('recBtn').disabled = false; $('playBtn').disabled = false;
+        return;
+      }
+      if (j.status === 'error'){
+        $('status').textContent = '❌ ' + (j.error || 'video nahi bana');
+        $('recBtn').disabled = false; $('playBtn').disabled = false;
+        return;
+      }
+      setTimeout(function(){ pollServerJob(base, id, mySession); }, 3000);
+    })
+    .catch(function(){ if (mySession === sessionId) setTimeout(function(){ pollServerJob(base, id, mySession); }, 3000); });
+}
 function startSession(isRecord){
+  if (isRecord && BACKEND_URL){ startServerJob(); return; }
   var scenes = getScenes();
   var texts = scenes.map(function(s){ return s.text; });
   var total = totalDur();
