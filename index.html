@@ -29,6 +29,10 @@
 <div class="wrap">
   <canvas id="cv" width="540" height="960"></canvas>
 
+  <label>📖 Apni kahani yahan likho — images usi se khud banengi</label>
+  <textarea id="storyText">Ek gaon mein Aarav aur Meera rehte the. Aarav school jaane se darta tha. Meera ne kaha, "Daro mat, main hamesha tumhare saath hoon!" Dada ji muskuraye aur bole, "Mehnat karne walo ki haar kabhi nahi hoti." Phir dono khush hokar school gaye. Teacher ne kaha, "Bahut badhiya, Aarav!" Aarav has pada aur bola, "Ab mujhe dar nahi lagta!" Poora gaon khushi se jhoom utha.</textarea>
+  <div class="hint">Naam likho aur dialogue quotes me daalo — jaise: Meera ne kaha, “Daro mat!” Jagah, characters aur feeling kahani se khud banegi.</div>
+
   <div class="row">
     <button class="big" id="playBtn">▶ Preview Chalao</button>
     <button class="big" id="recBtn">⏺ Video Banao</button>
@@ -172,8 +176,9 @@ function parseStory(text){
 }
 var DEFAULT_STORY = 'Ek gaon mein Aarav aur Meera rehte the. Aarav school jaane se darta tha. Meera ne kaha, "Daro mat, main hamesha tumhare saath hoon!" Dada ji muskuraye aur bole, "Mehnat karne walo ki haar kabhi nahi hoti." Phir dono khush hokar school gaye. Teacher ne kaha, "Bahut badhiya, Aarav!" Aarav has pada aur bola, "Ab mujhe dar nahi lagta!" Poora gaon khushi se jhoom utha.';
 function getScenes(){
-  if (scenesCache.val) return scenesCache.val;
-  scenesCache = {key: 'default', val: parseStory(DEFAULT_STORY)};
+  var key = $('storyText') ? $('storyText').value : DEFAULT_STORY;
+  if (scenesCache.key === key && scenesCache.val) return scenesCache.val;
+  scenesCache = {key: key, val: parseStory(key.trim() ? key : DEFAULT_STORY)};
   return scenesCache.val;
 }
 function sceneDur(){
@@ -718,6 +723,7 @@ function finishRecording(){
   dl.textContent = '⬇ Video Download Karo (.' + lastExt + ')';
   $('done').style.display = 'block';
 }
+if ($('storyText')) $('storyText').addEventListener('input', function(){ scenesCache.key = null; });
 $('playBtn').addEventListener('click', function(){ startSession(false); });
 $('recBtn').addEventListener('click', function(){ startSession(true); });
 /* shuru me image khaali — Preview dabane par animation chalegi */
