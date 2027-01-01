@@ -63,10 +63,12 @@ function $(id){ return document.getElementById(id); }
 function cleanForVoice(s){ return s.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '').trim() || s; }
 
 /* ---------- story parsing ---------- */
-var MALE_NAMES = ['aarav','rahul','rohan','arjun','krishna','kabir','vihaan','aditya','ayaan','vivaan','aryan','ishaan','dev','aman','raj','suraj','vikram','karan','manoj','sandeep','amit','anil','vijay','ajay','sanjay','deepak','rakesh','mohan','sohan','gopal','hari','ram','shyam','bheem','chotu','golu','appu','pappu','tinku','munna','bachu'];
-var FEMALE_NAMES = ['meera','priya','ananya','diya','ishita','kavya','myra','aadhya','sara','riya','tanvi','neha','pooja','simran','anika','shreya','isha','muskan','khushi','payal','kajal','preeti','sunita','kavita','rekha','deepa','nisha','ritu','geeta','seeta','radha','lakshmi','durga','parvati','kamla','shanti','munni','gudiya','chinnu','rani'];
-var ELDER_NAMES = ['dada','dadi','nana','nani','babaji','dadaji','dadima','nanaji','buzurg','tau','tauji','chacha','chachi','mausi','bua','mama','mami'];
-var ANIMAL_WORDS = {sher:'🦁', sinh:'🦁', bagh:'🐯', khargosh:'🐰', billi:'🐱', kutta:'🐶', kutiya:'🐶', haathi:'🐘', bandar:'🐵', kaua:'🐦', kauwa:'🐦', mor:'🦚', gadha:'🐴', ghoda:'🐴', bakri:'🐐', murga:'🐓', machhli:'🐟', saanp:'🐍', chuha:'🐁', tota:'🦜', ullu:'🦉'};
+var MALE_NAMES = ['aarav','rahul','rohan','arjun','krishna','kabir','vihaan','aditya','ayaan','vivaan','aryan','ishaan','dev','aman','raj','suraj','vikram','karan','manoj','sandeep','amit','anil','vijay','ajay','sanjay','deepak','rakesh','mohan','sohan','gopal','hari','ram','shyam','bheem','chotu','golu','appu','pappu','tinku','munna','bachu','chintu','raju','bunty','gappu','sunny','rocky','monty','vicky','sonu','monu','bablu','guddu','happyjon','lucky','star'];
+var FEMALE_NAMES = ['meera','priya','ananya','diya','ishita','kavya','myra','aadhya','sara','riya','tanvi','neha','pooja','simran','anika','shreya','isha','muskan','khushi','payal','kajal','preeti','sunita','kavita','rekha','deepa','nisha','ritu','geeta','seeta','radha','lakshmi','durga','parvati','kamla','shanti','munni','gudiya','chinnu','rani','seema','guddi','meenu','reena','naina','pihu','kiara','siya','aisha','fatima','zoya','aisha','noor','mahri'];
+MALE_NAMES = MALE_NAMES.concat(['राहुल','रोहन','आरव','अर्जुन','कृष्ण','कबीर','विहान','आदित्य','आयान','विवान','आर्यन','ईशान','देव','अमन','राज','सूरज','विक्रम','करण','मनोज','संदीप','अमित','अनिल','विजय','अजय','संजय','दीपक','राकेश','मोहन','सोहन','गोपाल','हरी','राम','श्याम','भीम','छोटू','गोलू','चिंटू','राजू','बंटी','गप्पू','सन्नी','रॉकी','सोनू','मोनू','बबलू','गुड्डू','लकी']);
+FEMALE_NAMES = FEMALE_NAMES.concat(['मीरा','प्रिया','अनन्या','दिया','इशिता','काव्या','मायरा','आराध्या','सारा','रिया','तन्वी','नेहा','पूजा','सिमरन','अनिका','श्रेया','ईशा','मुस्कान','खुशी','पायल','काजल','प्रीति','सुनीता','कविता','रेखा','दीपा','निशा','रितु','गीता','सीता','राधा','लक्ष्मी','दुर्गा','कमला','शांति','मुन्नी','गुड़िया','रानी','सीमा','गुड्डी','मीनू','रीना','नैना','पिहू','सिया','आयशा','फातिमा','ज़ोया','नूर']);
+var ELDER_NAMES = ['dada','dadi','nana','nani','babaji','dadaji','dadima','nanaji','buzurg','tau','tauji','chacha','chachi','mausi','bua','mama','mami','दादा','दादी','नाना','नानी','बाबाजी','दादाजी','दादीमा','बुज़ुर्ग','ताऊ','चाचा','चाची','मौसी','बुआ','मामा','मामी'];
+var ANIMAL_WORDS = {sher:'🦁', sinh:'🦁', bagh:'🐯', khargosh:'🐰', billi:'🐱', kutta:'🐶', kutiya:'🐶', haathi:'🐘', bandar:'🐵', kaua:'🐦', kauwa:'🐦', mor:'🦚', gadha:'🐴', ghoda:'🐴', bakri:'🐐', murga:'🐓', machhli:'🐟', saanp:'🐍', chuha:'🐁', tota:'🦜', ullu:'🦉', 'शेर':'🦁','बाघ':'🐯','खरगोश':'🐰','बिल्ली':'🐱','कुत्ता':'🐶','हाथी':'🐘','बंदर':'🐵','कौआ':'🐦','मोर':'🦚','घोड़ा':'🐴','बकरी':'🐐','मुर्गा':'🐓','मछली':'🐟','सांप':'🐍','चूहा':'🐁','तोता':'🦜','उल्लू':'🦉'};
 var NAME_STOP = ['the','school','india','happy','new','year','gaon','poora','phir','ek','aur','wo','woh','dono','has','pada','sab','unka','unki','uski','uska','apna','apni','bhi','tha','thi','hain','hai','kabhi'];
 
 function tokenList(text){ return (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) || []); }
@@ -117,6 +119,8 @@ function detectBg(text){
   if (has(['palang','bedroom','बिस्तर','bed room'])) return 'bedroom';
   if (has(['golden beach','sunehra','sunset','सूर्यास्त','सुनेहरा'])) return 'goldenbeach';
   if (has(['समुंदर','समुद्र','samandar','beach','samudra','नदी','nadi','river','kinara','किनारा'])) return 'beach';
+  if (has(['sheher','शहर','शहर में','city','metro','mela','मेला','mandir','मंदिर','masjid','मस्जिद'])) return 'city';
+  if (has(['pahad','पहाड़','पहाड़','mountain','valley','घाटी'])) return 'mountain';
   if (has(['जंगल','jangal','jungle','वन','ped','पेड़','forest'])) return 'jungle';
   if (has(['गाँव','गांव','gaon','village','khet','खेत','fasal'])) return 'village';
   if (has(['घर','ghar','home','कमरा','kamra','rasoi','kitchen','aangan','आँगन','आंगन'])) return 'home';
@@ -196,7 +200,7 @@ function bgStory(key){
     school:['#f6e8c8','#f6e8c8'], home:['#ffd9b3','#ffd9b3'], hospital:['#dff3e8','#eefaf2'],
     market:['#ffe3b3','#fff1d6'], beach:['#8fd0f5','#d8f3ff'], jungle:['#bfe8c0','#e2f7d9'],
     office:['#dfe9f2','#eef4fa'], podcast:['#2a2140','#3b2d5c'], bedroom:['#e6ddf5','#f2edfb'],
-    goldenbeach:['#ffb26b','#ffe3c2'],
+    goldenbeach:['#ffb26b','#ffe3c2'], city:['#a8c8e8','#e8f3ff'], mountain:['#bfe3f5','#eaf7ff'],
     village:['#aee1ff','#eaf9ff']}[key] || ['#7ec8f7','#cdeffd'];
   var g = d.createLinearGradient(0,0,0,H); g.addColorStop(0, skyC[0]); g.addColorStop(0.62, skyC[1]); g.addColorStop(1, skyC[1]);
   d.fillStyle = g; d.fillRect(0,0,W,H);
@@ -306,6 +310,32 @@ function bgStory(key){
     d.strokeStyle = '#6b4a2a'; d.lineWidth = 6;
     d.beginPath(); d.moveTo(430, 640); d.lineTo(452, 560); d.stroke();
     d.fillStyle = '#ef476f'; d.beginPath(); d.arc(452, 558, 62, Math.PI, 0); d.lineTo(514, 558); d.fill();
+  } else if (key === 'city'){
+    cloud(110, 90, 52); cloud(420, 64, 40);
+    var colsC = ['#5d6d8a','#7488a5','#879bb5','#5d6d8a','#7488a5','#9db2c9','#5d6d8a'];
+    var cxx = 0;
+    for (var ci2=0; ci2<colsC.length; ci2++){
+      var cbw = 62 + (ci2*37)%46, cbh = 300 + (ci2*83)%210;
+      d.fillStyle = colsC[ci2]; d.fillRect(cxx, 640-cbh, cbw, cbh);
+      d.fillStyle = '#ffe9a8';
+      for (var wy4=640-cbh+18; wy4<620; wy4+=30) for (var wx4=cxx+8; wx4<cxx+cbw-12; wx4+=20)
+        if (((wx4+wy4) % 3) !== 0) d.fillRect(wx4, wy4, 10, 13);
+      cxx += cbw + 8;
+    }
+    d.fillStyle = '#3a4152'; d.fillRect(0, 640, W, H-640);
+    d.fillStyle = '#ffffff';
+    for (var dx2=10; dx2<W; dx2+=90) d.fillRect(dx2, 770, 52, 10);
+  } else if (key === 'mountain'){
+    d.fillStyle = '#ffd23f'; d.beginPath(); d.arc(82, 104, 44, 0, 7); d.fill();
+    cloud(330, 90, 56); cloud(120, 150, 40);
+    [[70,520,250],[240,610,330],[400,560,260]].forEach(function(mt){
+      d.fillStyle = '#7d8aa0'; d.beginPath();
+      d.moveTo(mt[0]-mt[2]/2, mt[1]+190); d.lineTo(mt[0], mt[1]-mt[2]/2); d.lineTo(mt[0]+mt[2]/2, mt[1]+190); d.closePath(); d.fill();
+      d.fillStyle = '#ffffff'; d.beginPath();
+      d.moveTo(mt[0]-34, mt[1]-mt[2]/2+52); d.lineTo(mt[0], mt[1]-mt[2]/2); d.lineTo(mt[0]+34, mt[1]-mt[2]/2+52); d.lineTo(mt[0]+10, mt[1]-mt[2]/2+38); d.lineTo(mt[0]-8, mt[1]-mt[2]/2+56); d.closePath(); d.fill();
+    });
+    d.fillStyle = '#54c46a'; d.fillRect(0, 720, W, H-720);
+    tree(52, 740, 1.1); tree(492, 750, 1.25);
   } else if (key === 'jungle'){
     d.fillStyle = '#3f9e4d'; d.fillRect(0, 700, W, H-700);
     tree(70, 730, 1.5); tree(478, 740, 1.7); tree(270, 700, 1.0);
@@ -723,7 +753,10 @@ function finishRecording(){
   dl.textContent = '⬇ Video Download Karo (.' + lastExt + ')';
   $('done').style.display = 'block';
 }
-if ($('storyText')) $('storyText').addEventListener('input', function(){ scenesCache.key = null; });
+if ($('storyText')) $('storyText').addEventListener('input', function(){
+  scenesCache.key = null;
+  if (!playing) draw(0.45); /* likhte hi nayi kahani ki pehli image dikhe */
+});
 $('playBtn').addEventListener('click', function(){ startSession(false); });
 $('recBtn').addEventListener('click', function(){ startSession(true); });
 /* shuru me image khaali — Preview dabane par animation chalegi */
